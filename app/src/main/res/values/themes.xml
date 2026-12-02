@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ManMan" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#3A7D54</item>
+        <item name="colorPrimaryVariant">#2A5D3E</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:statusBarColor">#F4F7F2</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

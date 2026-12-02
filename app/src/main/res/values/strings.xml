@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">慢漫</string>
+    <string name="widget_label">慢漫 4×2 習慣打卡</string>
+    <string name="widget_config_title">選擇釘選習慣</string>
+</resources>
