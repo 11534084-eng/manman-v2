@@ -1,0 +1,311 @@
+package com.manman.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.print.PrintAttributes
+import android.print.PrintManager
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowInsetsControllerCompat
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+    private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingEnableNotif = false
+
+    private val fileChooserLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val callback = filePathCallback ?: return@registerForActivityResult
+        val uris = if (result.resultCode == Activity.RESULT_OK) {
+            val data = result.data
+            when {
+                data?.data != null -> arrayOf(data.data!!)
+                data?.clipData != null -> Array(data.clipData!!.itemCount) { i ->
+                    data.clipData!!.getItemAt(i).uri
+                }
+                else -> null
+            }
+        } else null
+        callback.onReceiveValue(uris)
+        filePathCallback = null
+    }
+
+    private val permissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        val activityGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            grants[Manifest.permission.ACTIVITY_RECOGNITION] == true ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
+        } else true
+
+        if (pendingEnableNotif) {
+            pendingEnableNotif = false
+            if (activityGranted) {
+                startStepServiceInternal()
+            } else {
+                StepPrefs.setNotifEnabled(this, false)
+                Toast.makeText(this, "需要體能活動權限才能在通知列計步喔", Toast.LENGTH_SHORT).show()
+                pushNotifStateToWeb(false)
+            }
+        }
+    }
+
+    private val stepUpdateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val steps = intent?.getIntExtra(StepCounterService.EXTRA_STEPS, StepPrefs.getTodaySteps(this@MainActivity))
+                ?: StepPrefs.getTodaySteps(this@MainActivity)
+            pushStepsToWeb(steps)
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = true
+            isAppearanceLightNavigationBars = true
+        }
+
+        webView = WebView(this).apply {
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                allowFileAccess = true
+                allowContentAccess = true
+                cacheMode = WebSettings.LOAD_DEFAULT
+                mediaPlaybackRequiresUserGesture = false
+            }
+            overScrollMode = WebView.OVER_SCROLL_NEVER
+            addJavascriptInterface(AndroidBridge(), "AndroidBridge")
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    pushStepsToWeb(StepPrefs.getTodaySteps(this@MainActivity))
+                    pushNotifStateToWeb(StepPrefs.isNotifEnabled(this@MainActivity))
+                }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    webView: WebView?,
+                    filePathCallback: ValueCallback<Array<Uri>>?,
+                    fileChooserParams: FileChooserParams?
+                ): Boolean {
+                    this@MainActivity.filePathCallback?.onReceiveValue(null)
+                    this@MainActivity.filePathCallback = filePathCallback
+                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "image/*"
+                    }
+                    return try {
+                        fileChooserLauncher.launch(Intent.createChooser(intent, "選擇習慣背景圖片"))
+                        true
+                    } catch (_: Exception) {
+                        this@MainActivity.filePathCallback = null
+                        false
+                    }
+                }
+            }
+        }
+
+        setContentView(webView)
+        webView.loadUrl("file:///android_asset/index.html")
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                webView.evaluateJavascript(
+                    "(typeof window.handleAndroidBack === 'function') ? window.handleAndroidBack() : false"
+                ) { result ->
+                    if (result != "true") {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
+                    }
+                }
+            }
+        })
+
+        if (StepPrefs.isNotifEnabled(this)) {
+            requestStepPermissionsAndStart()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter(StepCounterService.ACTION_STEPS_UPDATED)
+        ContextCompat.registerReceiver(
+            this,
+            stepUpdateReceiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        pushStepsToWeb(StepPrefs.getTodaySteps(this))
+    }
+
+    override fun onStop() {
+        super.onStop()
+        try {
+            unregisterReceiver(stepUpdateReceiver)
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun pushStepsToWeb(steps: Int) {
+        runOnUiThread {
+            if (::webView.isInitialized) {
+                webView.evaluateJavascript("window.onNativeStepsUpdated && window.onNativeStepsUpdated($steps);", null)
+            }
+        }
+    }
+
+    private fun pushNotifStateToWeb(enabled: Boolean) {
+        runOnUiThread {
+            if (::webView.isInitialized) {
+                webView.evaluateJavascript("window.onNativeNotifUpdated && window.onNativeNotifUpdated($enabled);", null)
+            }
+        }
+    }
+
+    private fun requestStepPermissionsAndStart() {
+        val needed = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION) != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.ACTIVITY_RECOGNITION)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            needed.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        if (needed.isEmpty()) {
+            startStepServiceInternal()
+        } else {
+            pendingEnableNotif = true
+            permissionLauncher.launch(needed.toTypedArray())
+        }
+    }
+
+    private fun startStepServiceInternal() {
+        StepPrefs.setNotifEnabled(this, true)
+        try {
+            val intent = Intent(this, StepCounterService::class.java)
+            ContextCompat.startForegroundService(this, intent)
+        } catch (_: Exception) {
+        }
+        StepWidgetProvider.refreshAll(this)
+        pushNotifStateToWeb(true)
+    }
+
+    private fun stopStepServiceInternal() {
+        StepPrefs.setNotifEnabled(this, false)
+        stopService(Intent(this, StepCounterService::class.java))
+        StepWidgetProvider.refreshAll(this)
+        pushNotifStateToWeb(false)
+    }
+
+    inner class AndroidBridge {
+        @JavascriptInterface
+        fun getTodaySteps(): Int = StepPrefs.getTodaySteps(this@MainActivity)
+
+        @JavascriptInterface
+        fun getStepHistoryJson(): String = StepPrefs.getHistoryJson(this@MainActivity)
+
+        @JavascriptInterface
+        fun getStepGoal(): Int = StepPrefs.getStepGoal(this@MainActivity)
+
+        @JavascriptInterface
+        fun setStepGoal(goal: Int) {
+            StepPrefs.setStepGoal(this@MainActivity, goal)
+            StepWidgetProvider.refreshAll(this@MainActivity)
+            if (StepPrefs.isNotifEnabled(this@MainActivity)) {
+                runOnUiThread { startStepServiceInternal() }
+            }
+        }
+
+        @JavascriptInterface
+        fun isStepNotifEnabled(): Boolean = StepPrefs.isNotifEnabled(this@MainActivity)
+
+        @JavascriptInterface
+        fun setStepNotifEnabled(enabled: Boolean) {
+            runOnUiThread {
+                if (enabled) requestStepPermissionsAndStart() else stopStepServiceInternal()
+            }
+        }
+
+        @JavascriptInterface
+        fun addTestSteps(delta: Int): Int {
+            val updated = StepPrefs.addSteps(this@MainActivity, delta)
+            StepWidgetProvider.refreshAll(this@MainActivity)
+            if (StepPrefs.isNotifEnabled(this@MainActivity)) {
+                runOnUiThread { startStepServiceInternal() }
+            }
+            pushStepsToWeb(updated)
+            return updated
+        }
+
+        @JavascriptInterface
+        fun scheduleReminder(habitId: String, title: String, timeHHmm: String) {
+            ReminderReceiver.scheduleDaily(this@MainActivity, habitId, title, timeHHmm)
+        }
+
+        @JavascriptInterface
+        fun cancelReminder(habitId: String) {
+            ReminderReceiver.cancel(this@MainActivity, habitId)
+        }
+
+        @JavascriptInterface
+        fun isProUser(): Boolean = StepPrefs.isPro(this@MainActivity)
+
+        @JavascriptInterface
+        fun setProUser(enabled: Boolean) {
+            StepPrefs.setPro(this@MainActivity, enabled)
+        }
+
+        @JavascriptInterface
+        fun requestProPurchase(plan: String) {
+            // Google Play Billing 串接預留接口（上架前於測試版先即時啟用 Pro 供體驗）
+            // plan: "monthly" (NT$60/月) 或 "yearly" (NT$600/年，省 17%)
+            StepPrefs.setPro(this@MainActivity, true)
+            runOnUiThread {
+                val label = if (plan == "yearly") "年訂閱 NT$600（省 17%）" else "月訂閱 NT$60"
+                Toast.makeText(this@MainActivity, "已啟用慢漫 Pro（測試模式：$label）", Toast.LENGTH_SHORT).show()
+                webView.evaluateJavascript("window.onNativeProUpdated && window.onNativeProUpdated(true);", null)
+            }
+        }
+
+        @JavascriptInterface
+        fun printPdfReport() {
+            runOnUiThread {
+                val printManager = getSystemService(Context.PRINT_SERVICE) as PrintManager
+                val adapter = webView.createPrintDocumentAdapter("慢漫_足跡報表")
+                val attrs = PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                    .build()
+                printManager.print("慢漫_足跡報表", adapter, attrs)
+            }
+        }
+    }
+}

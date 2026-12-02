@@ -1,21 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ManMan" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">#3A7D54</item>
-        <item name="colorPrimaryVariant">#2A5D3E</item>
-        <item name="colorOnPrimary">#FFFFFF</item>
-        <item name="android:statusBarColor">#F4F7F2</item>
-        <item name="android:windowLightStatusBar">true</item>
-    </style>
-
-    <style name="Theme.ManMan.TransparentDialog" parent="Theme.MaterialComponents.Light.NoActionBar">
-        <item name="colorPrimary">#2F7A4D</item>
-        <item name="colorAccent">#2F7A4D</item>
-        <item name="android:windowIsTranslucent">true</item>
-        <item name="android:windowBackground">@android:color/transparent</item>
-        <item name="android:windowContentOverlay">@null</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:backgroundDimEnabled">true</item>
-        <item name="android:backgroundDimAmount">0.35</item>
+    <style name="Theme.ManMan" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:statusBarColor">#F7F3EC</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowBackground">#F7F3EC</item>
     </style>
 </resources>

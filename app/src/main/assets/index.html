@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>慢漫 v2.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #F7F3EC;
+    --card: #FFFFFF;
+    --card-soft: #FBF8F2;
+    --ink: #2C352B;
+    --ink-sub: #6D7368;
+    --ink-muted: #989388;
+    --sage: #2F6B4F;
+    --sage-soft: #E8F3EC;
+    --sage-mid: #4B8B6B;
+    --amber: #C98A3A;
+    --amber-soft: #FDF4E6;
+    --seal: #B83B2D;
+    --border: #E8E1D5;
+    --shadow: 0 6px 20px rgba(44, 53, 43, 0.06);
+    --kai-font: 'DFKai-SB', 'BiauKai', 'TW-Kai', 'LXGW WenKai TC', 'KaiTi', 'STKaiti', serif;
+    /* 6-level vibrant green heatmap */
+    --hm-0: #EFECE6;
+    --hm-1: #C6F6D5;
+    --hm-2: #7EE695;
+    --hm-3: #3FD373;
+    --hm-4: #1EB958;
+    --hm-5: #128C43;
+    --hm-6: #095729;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  input, select, textarea, button {
+    font-family: inherit;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+    position: relative;
+    background: var(--bg);
+  }
+
+  /* Header */
+  .top-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px 10px;
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .brand-title {
+    font-family: var(--kai-font);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--ink);
+  }
+
+  .brand-ver {
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: #EDE7DC;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pro-pill {
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+  }
+  .pro-pill:active { transform: scale(0.96); }
+  .pro-pill.free {
+    background: #EFE8DC;
+    color: #6B5C49;
+  }
+  .pro-pill.active {
+    background: linear-gradient(135deg, #2F6B4F, #1E8A56);
+    color: #FFFFFF;
+  }
+
+  /* Swipe Viewport */
+  .swipe-viewport {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    touch-action: pan-y;
+  }
+
+  .swipe-track {
+    display: flex;
+    width: 300%;
+    height: 100%;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .swipe-track.dragging {
+    transition: none;
+  }
+
+  .page-pane {
+    width: 33.3333%;
+    height: 100%;
+    overflow-y: auto;
+    padding: 4px 16px 96px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Daily Quote Card - Full Kai Calligraphy Style */
+  .quote-card {
+    position: relative;
+    background: linear-gradient(145deg, #FFFDF8 0%, #F7EFE2 100%);
+    border: 1px solid #E5D9C5;
+    border-radius: 22px;
+    padding: 20px 22px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    font-family: var(--kai-font);
+    cursor: pointer;
+  }
+
+  .quote-bamboo {
+    position: absolute;
+    right: -6px;
+    bottom: -10px;
+    width: 112px;
+    height: 112px;
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .quote-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .quote-label {
+    font-family: var(--kai-font);
+    font-size: 14px;
+    color: #7A6B58;
+    letter-spacing: 2px;
+  }
+
+  .quote-seal {
+    font-family: var(--kai-font);
+    width: 26px;
+    height: 26px;
+    border: 1.5px solid var(--seal);
+    border-radius: 5px;
+    color: var(--seal);
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-4deg);
+    background: rgba(184, 59, 45, 0.05);
+  }
+
+  .quote-text {
+    font-family: var(--kai-font);
+    font-size: 21px;
+    line-height: 1.65;
+    color: #2A251F;
+    letter-spacing: 1px;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .quote-hint {
+    font-family: var(--kai-font);
+    margin-top: 10px;
+    font-size: 12px;
+    color: #9A8C78;
+    text-align: right;
+    letter-spacing: 1px;
+  }
+
+  /* Generic Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Pedometer Card */
+  .step-main-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .step-count-num {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--sage);
+    line-height: 1.1;
+  }
+
+  .step-count-unit {
+    font-size: 13px;
+    color: var(--ink-sub);
+    margin-left: 4px;
+    font-weight: 600;
+  }
+
+  .step-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: var(--card-soft);
+    color: var(--ink-sub);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mini-btn:active { opacity: 0.75; }
+
+  .step-progress-wrap {
+    margin-top: 10px;
+  }
+
+  .step-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-sub);
+    margin-bottom: 5px;
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: #EDE8DE;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3FD373, #1EB958);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  .step-notif-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 13px;
+    color: var(--ink-sub);
+  }
+
+  /* Toggle Switch */
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #D8D2C7;
+    border-radius: 999px;
+    transition: 0.2s;
+    cursor: pointer;
+  }
+  .slider:before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #FFFFFF;
+    border-radius: 50%;
+    transition: 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .switch input:checked + .slider {
+    background: var(--sage);
+  }
+  .switch input:checked + .slider:before {
+    transform: translateX(20px);
+  }
+
+  /* Habit Card */
+  .habit-card {
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .habit-banner {
+    position: relative;
+    padding: 14px 16px;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #FFFFFF;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .habit-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(20, 28, 22, 0.52), rgba(20, 28, 22, 0.18));
+    pointer-events: none;
+  }
+
+  .habit-banner-left, .habit-banner-right {
+    position: relative;
+    z-index: 1;
+  }
+
+  .habit-name {
+    font-size: 17px;
+    font-weight: 800;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.35);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .habit-meta {
+    margin-top: 4px;
+    font-size: 12px;
+    opacity: 0.95;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .today-count-badge {
+    background: rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(6px);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .habit-body {
+    padding: 12px 14px 14px;
+  }
+
+  .note-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .note-input {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--card-soft);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+  }
+  .note-input:focus {
+    border-color: var(--sage);
+    background: #FFFFFF;
+  }
+
+  .note-counter {
+    font-size: 11px;
+    color: var(--ink-muted);
+    min-width: 34px;
+    text-align: right;
+  }
+
+  .checkin-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-std, .btn-micro {
+    border: none;
+    border-radius: 14px;
+    padding: 11px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .btn-std:active, .btn-micro:active { transform: scale(0.97); }
+
+  .btn-std {
+    background: var(--sage);
+    color: #FFFFFF;
+  }
+
+  .btn-micro {
+    background: var(--sage-soft);
+    color: var(--sage);
+    border: 1px solid #C8E3D2;
+  }
+
+  /* Empty State */
+  .empty-card {
+    text-align: center;
+    padding: 32px 20px;
+    background: var(--card);
+    border: 1px dashed #D6CEBF;
+    border-radius: 22px;
+    margin-bottom: 14px;
+  }
+  .empty-icon { font-size: 38px; margin-bottom: 10px; }
+  .empty-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .empty-desc { font-size: 13px; color: var(--ink-sub); line-height: 1.6; margin-bottom: 16px; }
+  .primary-btn {
+    border: none;
+    background: var(--sage);
+    color: #FFFFFF;
+    padding: 11px 20px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .primary-btn:active { opacity: 0.9; }
+
+  /* Footprint Filter & Heatmap */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .habit-select {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    outline: none;
+  }
+
+  .pdf-btn {
+    border: none;
+    background: linear-gradient(135deg, #2F6B4F, #1E8A56);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .orphan-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FFF6E8;
+    border: 1px solid #F0D9B5;
+    border-radius: 14px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: #875C25;
+  }
+
+  .orphan-btn {
+    border: none;
+    background: #D98A2B;
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .hm-info-bar {
+    font-size: 12px;
+    color: var(--sage);
+    background: var(--sage-soft);
+    padding: 6px 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+
+  .hm-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 5px;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .hm-cell:active { transform: scale(1.2); }
+  .hm-cell.selected {
+    outline: 2px solid #2C352B;
+    outline-offset: 1px;
+  }
+  .hm-lv-0 { background: var(--hm-0); border-color: #DCD6CA; }
+  .hm-lv-1 { background: var(--hm-1); }
+  .hm-lv-2 { background: var(--hm-2); }
+  .hm-lv-3 { background: var(--hm-3); }
+  .hm-lv-4 { background: var(--hm-4); }
+  .hm-lv-5 { background: var(--hm-5); }
+  .hm-lv-6 { background: var(--hm-6); }
+
+  .hm-legend-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: var(--ink-sub);
+  }
+
+  .hm-legend-items {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .hm-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 600;
+  }
+
+  .hm-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: inline-block;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+
+  /* Log List & Pagination */
+  .log-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid #F0EAE0;
+  }
+  .log-item:last-child { border-bottom: none; }
+
+  .log-left { flex: 1; min-width: 0; }
+  .log-top-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .log-habit { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .log-tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .log-tag.std { background: #E3F5EA; color: #167A40; }
+  .log-tag.micro { background: #FFF2D9; color: #A66516; }
+
+  .log-note {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--ink-sub);
+    word-break: break-all;
+  }
+
+  .log-time {
+    font-size: 12px;
+    color: var(--ink-muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .pagination-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #F0EAE0;
+  }
+
+  .page-btn {
+    border: 1px solid var(--border);
+    background: var(--card-soft);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .page-info { font-size: 12px; color: var(--ink-sub); font-weight: 600; }
+
+  /* Settings - Unified Add Habit Card */
+  .field-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+    margin-top: 10px;
+  }
+  .field-label:first-child { margin-top: 0; }
+
+  .text-field {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--card-soft);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+  }
+  .text-field:focus { border-color: var(--sage); background: #FFFFFF; }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .theme-chip {
+    position: relative;
+    border-radius: 14px;
+    padding: 10px 4px;
+    text-align: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-height: 62px;
+    justify-content: center;
+    background-size: cover;
+    background-position: center;
+  }
+  .theme-chip.selected {
+    border-color: #1F2920;
+    box-shadow: 0 0 0 2px #FFFFFF inset, 0 4px 10px rgba(0,0,0,0.16);
+  }
+  .theme-chip.photo-chip {
+    background: #F4EFE6;
+    color: #5E5548;
+    text-shadow: none;
+    border: 1.5px dashed #C7BCA9;
+  }
+  .theme-chip.photo-chip.has-photo {
+    color: #FFFFFF;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    border-style: solid;
+  }
+  .theme-emoji { font-size: 18px; line-height: 1; }
+
+  .add-habit-btn {
+    width: 100%;
+    margin-top: 14px;
+    border: none;
+    border-radius: 14px;
+    padding: 12px;
+    background: var(--sage);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .add-habit-btn:active { opacity: 0.9; }
+
+  .quota-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--ink-sub);
+    text-align: center;
+  }
+
+  /* Manage Habit Row */
+  .manage-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #F0EAE0;
+  }
+  .manage-row:last-child { border-bottom: none; }
+
+  .manage-dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .manage-info { flex: 1; min-width: 0; }
+  .manage-name { font-size: 14px; font-weight: 700; }
+  .manage-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+  .del-btn {
+    border: 1px solid #F3D1CE;
+    background: #FFF5F4;
+    color: #B83B2D;
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 520px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    z-index: 20;
+  }
+
+  .nav-btn {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 4px;
+    border-radius: 14px;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .nav-btn.active {
+    color: var(--sage);
+    background: var(--sage-soft);
+    font-weight: 800;
+  }
+
+  .nav-icon { font-size: 18px; line-height: 1; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 30, 25, 0.56);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 490px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #FFFFFF;
+    border-radius: 24px;
+    padding: 20px 18px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .modal-title { font-size: 18px; font-weight: 800; color: var(--ink); }
+  .close-btn {
+    border: none;
+    background: #F1ECE3;
+    color: var(--ink);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Pro Plan Cards */
+  .pro-perks {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .perk-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 7px 0;
+  }
+  .perk-row + .perk-row { border-top: 1px dashed var(--border); }
+  .perk-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+  .perk-desc { font-size: 12px; color: var(--ink-sub); margin-top: 2px; }
+
+  .plan-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .plan-card {
+    position: relative;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 12px;
+    cursor: pointer;
+    text-align: center;
+    background: #FFFFFF;
+  }
+  .plan-card.selected {
+    border-color: var(--sage);
+    background: #F2FAF5;
+  }
+  .plan-badge {
+    position: absolute;
+    top: -10px;
+    right: 10px;
+    background: var(--seal);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .plan-name { font-size: 13px; font-weight: 700; color: var(--ink-sub); }
+  .plan-price { font-size: 22px; font-weight: 800; color: var(--ink); margin: 4px 0 2px; }
+  .plan-sub { font-size: 11px; color: var(--ink-muted); }
+
+  /* PDF A4 Preview */
+  .pdf-sheet {
+    background: #FFFFFF;
+    border: 1px solid #DDD6C8;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .pdf-section-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--sage);
+    margin: 14px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid #E2ECE6;
+  }
+  .pdf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .pdf-table th, .pdf-table td {
+    text-align: left;
+    padding: 6px 6px;
+    border-bottom: 1px solid #EFEAE0;
+  }
+  .pdf-table th {
+    background: #F6F2EA;
+    color: var(--ink-sub);
+    font-weight: 700;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(34, 42, 34, 0.92);
+    color: #FFFFFF;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 200;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media print {
+    body { overflow: visible; background: #FFFFFF; }
+    .app-shell, .bottom-nav, .toast, #proModal, #goalModal { display: none !important; }
+    #pdfModal {
+      position: static !important;
+      display: block !important;
+      background: #FFFFFF !important;
+      padding: 0 !important;
+    }
+    #pdfModal .modal-sheet {
+      max-width: 100% !important;
+      max-height: none !important;
+      box-shadow: none !important;
+      padding: 12px !important;
+    }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <header class="top-header">
+    <div class="brand-wrap">
+      <div class="brand-title">慢漫</div>
+      <span class="brand-ver">v2.5</span>
+    </div>
+    <div class="header-right">
+      <button id="proStatusPill" class="pro-pill free" onclick="openProModal()">免費版 · 升級 Pro</button>
+    </div>
+  </header>
+
+  <main id="swipeViewport" class="swipe-viewport">
+    <div id="swipeTrack" class="swipe-track">
+
+      <!-- Page 0: 今日 -->
+      <section class="page-pane" id="pageToday">
+        <div class="quote-card" onclick="nextQuote()">
+          <svg class="quote-bamboo" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M88 118 C85 88 86 58 92 14" stroke="#2F4F3E" stroke-width="4" stroke-linecap="round"/>
+            <path d="M88 76 C66 70 50 56 42 42 C58 46 74 56 88 70" fill="#2F4F3E"/>
+            <path d="M90 46 C72 36 60 22 54 10 C68 18 80 30 90 42" fill="#2F4F3E"/>
+            <path d="M89 58 C102 48 110 38 116 26 C106 34 98 44 89 54" fill="#2F4F3E"/>
+          </svg>
+          <div class="quote-top">
+            <span class="quote-label">今日小語</span>
+            <span class="quote-seal">慢</span>
+          </div>
+          <p id="dailyQuoteText" class="quote-text"></p>
+          <div class="quote-hint">輕觸換一句</div>
+        </div>
+
+        <!-- 計步器卡片 -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">👟 今日步數</div>
+            <div class="step-actions">
+              <button class="mini-btn" onclick="openGoalModal()" id="goalBtnLabel">設定目標</button>
+              <button class="mini-btn" onclick="addTestSteps(500)">+500 步</button>
+            </div>
+          </div>
+          <div class="step-main-row">
+            <div>
+              <span id="todayStepsNum" class="step-count-num">0</span>
+              <span class="step-count-unit">步</span>
+            </div>
+            <div id="stepMoodHint" style="font-size:12px; color:var(--ink-muted);">照自己的步調慢慢走</div>
+          </div>
+          <div id="stepProgressWrap" class="step-progress-wrap" style="display:none;">
+            <div class="step-progress-meta">
+              <span id="stepGoalText">目標 0 步</span>
+              <span id="stepPercentText">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="stepProgressBar" class="progress-bar-fill" style="width:0%;"></div>
+            </div>
+          </div>
+          <div class="step-notif-row">
+            <span>🔔 通知列常駐顯示步數</span>
+            <label class="switch">
+              <input type="checkbox" id="stepNotifToggle" onchange="toggleStepNotif(this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 今日習慣列表 -->
+        <div id="todayHabitsContainer"></div>
+      </section>
+
+      <!-- Page 1: 足跡 -->
+      <section class="page-pane" id="pageFootprint">
+        <div class="filter-bar">
+          <select id="footprintHabitSelect" class="habit-select" onchange="onFootprintFilterChange()"></select>
+          <button class="pdf-btn" onclick="handlePdfClick()">📄 PDF 報表</button>
+        </div>
+
+        <div id="orphanBar" class="orphan-bar" style="display:none;">
+          <span id="orphanText">發現已刪除習慣的歷史紀錄</span>
+          <button class="orphan-btn" onclick="clearOrphanedLogs()">一鍵清理</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">🟩 近 90 日溫柔熱力圖</div>
+            <span style="font-size:11px; color:var(--ink-muted);">點格子看單日次數</span>
+          </div>
+          <div id="hmSelectedInfo" class="hm-info-bar">點選下方任一格查看該日打卡次數</div>
+          <div id="heatmapGrid" class="heatmap-grid"></div>
+          <div class="hm-legend-card">
+            <span style="font-weight:700;">打卡次數</span>
+            <div class="hm-legend-items">
+              <span class="hm-legend-item"><span class="hm-swatch hm-lv-0"></span>0</span>
+              <span class="hm-legend-item"><span class="hm-swatch hm-lv-1"></span>1</span>
+              <span class="hm-legend-item"><span class="hm-swatch hm-lv-2"></span>2</span>
+              <span class="hm-legend-item"><span class="hm-swatch hm-lv-3"></span>3</span>
+              <span class="hm-legend-item"><span class="hm-swatch hm-lv-4"></span>4</span>
+              <span class="hm-legend-item"><span class="hm-swatch hm-lv-5"></span>5</span>
+              <span class="hm-legend-item"><span class="hm-swatch hm-lv-6"></span>6+</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">📝 打卡時間與備註明細</div>
+            <span id="logTotalBadge" style="font-size:12px; color:var(--ink-muted);">共 0 筆</span>
+          </div>
+          <div id="logListContainer"></div>
+          <div id="paginationRow" class="pagination-row" style="display:none;">
+            <button id="prevPageBtn" class="page-btn" onclick="changeLogPage(-1)">上一頁</button>
+            <span id="pageInfoText" class="page-info">第 1 / 1 頁</span>
+            <button id="nextPageBtn" class="page-btn" onclick="changeLogPage(1)">下一頁</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 2: 設定 -->
+      <section class="page-pane" id="pageSettings">
+        <!-- 一體式新增習慣卡片 -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">✨ 新增溫柔習慣</div>
+            <span id="habitQuotaBadge" style="font-size:12px; color:var(--sage); font-weight:700;">0 / 3 組</span>
+          </div>
+
+          <label class="field-label" for="newHabitName">習慣名稱</label>
+          <input id="newHabitName" class="text-field" type="text" maxlength="20" placeholder="例如：喝一杯溫水、伸展五分鐘" />
+
+          <label class="field-label" for="newHabitTime">每日溫柔提醒（選填，全部免費開放）</label>
+          <input id="newHabitTime" class="text-field" type="time" />
+
+          <label class="field-label">卡片背景插畫 / 相簿底圖</label>
+          <div id="themeGrid" class="theme-grid"></div>
+          <input id="customPhotoInput" type="file" accept="image/*" style="display:none;" onchange="handlePhotoFileSelected(event)" />
+
+          <button class="add-habit-btn" onclick="addHabit()">＋ 加入習慣</button>
+          <div id="quotaHintText" class="quota-hint">免費版最多可設定 3 組習慣；慢漫 Pro 解鎖無限組與相簿底圖</div>
+        </div>
+
+        <!-- 管理現有習慣 -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">🌿 我的習慣清單</div>
+            <span style="font-size:11px; color:var(--ink-muted);">可自由刪除至 0 個</span>
+          </div>
+          <div id="manageHabitsList"></div>
+        </div>
+
+        <!-- 訂閱與方案管理 -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">👑 慢漫 Pro 會員方案</div>
+            <button class="mini-btn" onclick="openProModal()">查看方案</button>
+          </div>
+          <div style="font-size:13px; color:var(--ink-sub); line-height:1.6;">
+            月訂閱 <b>NT$60 / 月</b>，年訂閱 <b>NT$600 / 年（省 17%）</b>。<br/>
+            解鎖無限組習慣設定、自訂相簿照片底圖與完整 A4 PDF 足跡報表。
+          </div>
+          <div class="step-notif-row">
+            <span>🧪 上架前測試開關（切換 Pro 預覽）</span>
+            <label class="switch">
+              <input type="checkbox" id="devProToggle" onchange="toggleProDirect(this.checked)" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="navBtn0" onclick="goToPage(0)">
+      <span class="nav-icon">🌿</span>
+      <span>今日</span>
+    </button>
+    <button class="nav-btn" id="navBtn1" onclick="goToPage(1)">
+      <span class="nav-icon">🗓️</span>
+      <span>足跡</span>
+    </button>
+    <button class="nav-btn" id="navBtn2" onclick="goToPage(2)">
+      <span class="nav-icon">⚙️</span>
+      <span>設定</span>
+    </button>
+  </nav>
+</div>
+
+<!-- 慢漫 Pro 訂閱彈窗 -->
+<div id="proModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'proModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">✨ 解鎖慢漫 Pro</div>
+      <button class="close-btn" onclick="closeModal('proModal')">✕</button>
+    </div>
+    <p id="proReasonText" style="margin:0 0 12px; font-size:13px; color:var(--ink-sub); line-height:1.5;">
+      給自己更寬廣的慢活空間，依照自己的節奏溫柔累積每一天。
+    </p>
+
+    <div class="pro-perks">
+      <div class="perk-row">
+        <div>🌱</div>
+        <div>
+          <div class="perk-title">無限組習慣設定</div>
+          <div class="perk-desc">不受 3 組上限拘束，自由建立屬於你的日常清單（提醒全免費）</div>
+        </div>
+      </div>
+      <div class="perk-row">
+        <div>🖼️</div>
+        <div>
+          <div class="perk-title">自訂相簿底圖</div>
+          <div class="perk-desc">從手機相簿挑選療癒照片，打造專屬於你的習慣卡片</div>
+        </div>
+      </div>
+      <div class="perk-row">
+        <div>📄</div>
+        <div>
+          <div class="perk-title">完整 PDF 足跡報表</div>
+          <div class="perk-desc">匯出含每日步數、6 階熱力圖、時間與備註的 A4 留念報表</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="plan-grid">
+      <div id="planMonthly" class="plan-card" onclick="selectPlan('monthly')">
+        <div class="plan-name">月訂閱方案</div>
+        <div class="plan-price">NT$60</div>
+        <div class="plan-sub">每月自動續訂 · 隨時取消</div>
+      </div>
+      <div id="planYearly" class="plan-card selected" onclick="selectPlan('yearly')">
+        <span class="plan-badge">省 17%</span>
+        <div class="plan-name">年訂閱方案</div>
+        <div class="plan-price">NT$600</div>
+        <div class="plan-sub">平均 NT$50 / 月 · 最划算</div>
+      </div>
+    </div>
+
+    <button id="subscribeBtn" class="add-habit-btn" style="margin-top:0;" onclick="confirmSubscribe()">
+      立即訂閱年方案 · NT$600 / 年（省 17%）
+    </button>
+  </div>
+</div>
+
+<!-- 步數目標設定彈窗 -->
+<div id="goalModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'goalModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">👟 設定今日步數目標</div>
+      <button class="close-btn" onclick="closeModal('goalModal')">✕</button>
+    </div>
+    <p style="margin:0 0 10px; font-size:13px; color:var(--ink-sub);">
+      不想被數字追趕的話，留空或按「清除目標」即可維持無壓力計步。
+    </p>
+    <input id="goalInput" class="text-field" type="number" min="0" max="100000" step="500" placeholder="例如：6000（留空表示不設目標）" />
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+      <button class="btn-micro" onclick="saveStepGoal(0)">清除目標</button>
+      <button class="btn-std" onclick="saveStepGoalFromInput()">儲存目標</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF 報表預覽彈窗 -->
+<div id="pdfModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'pdfModal')">
+  <div class="modal-sheet">
+    <div class="modal-header no-print">
+      <div class="modal-title">📄 慢漫足跡 PDF 報表</div>
+      <button class="close-btn" onclick="closeModal('pdfModal')">✕</button>
+    </div>
+    <div id="pdfContentArea" class="pdf-sheet"></div>
+    <button class="add-habit-btn no-print" style="margin-top:0;" onclick="triggerExportPdf()">
+      🖨️ 儲存 / 列印 A4 PDF 報表
+    </button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'manman_v2_5_state';
+  const FREE_HABIT_LIMIT = 3;
+  const LOGS_PER_PAGE = 8;
+
+  const QUOTES = [
+    '你今天照顧自己的樣子，會變成明天最穩的底氣。',
+    '慢慢走沒關係，只要方向朝著喜歡的生活就夠了。',
+    '哪怕今天只完成了微小的動作，你依然沒有放棄自己。',
+    '風吹過竹林不留痕跡，卻讓每片葉子都舒展了身心。',
+    '允許自己偶爾停下來喘口氣，休息也是前進的一部分。',
+    '把心放慢半拍，日常裡的光就會溫柔地照進來。',
+    '不必一次做到完美，願意開始的那一秒就已經閃閃發亮。'
+  ];
+
+  // 7 款鮮明且容易區分的內建插畫主題
+  const THEMES = [
+    {
+      id: 'dawn',
+      name: '晨光微風',
+      emoji: '🌅',
+      bg: 'linear-gradient(135deg, #FF7E5F 0%, #FEB47B 100%)'
+    },
+    {
+      id: 'forest',
+      name: '森林慢步',
+      emoji: '🌲',
+      bg: 'linear-gradient(135deg, #11998E 0%, #38EF7D 100%)'
+    },
+    {
+      id: 'tea',
+      name: '靜心茶席',
+      emoji: '🍵',
+      bg: 'linear-gradient(135deg, #6A994E 0%, #A7C957 100%)'
+    },
+    {
+      id: 'ocean',
+      name: '海潮呼吸',
+      emoji: '🌊',
+      bg: 'linear-gradient(135deg, #0077B6 0%, #00B4D8 100%)'
+    },
+    {
+      id: 'sun',
+      name: '暖陽閱讀',
+      emoji: '☀️',
+      bg: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)'
+    },
+    {
+      id: 'night',
+      name: '星夜書寫',
+      emoji: '🌙',
+      bg: 'linear-gradient(135deg, #4338CA 0%, #7C3AED 100%)'
+    },
+    {
+      id: 'sakura',
+      name: '山嵐花開',
+      emoji: '🌸',
+      bg: 'linear-gradient(135deg, #EC4899 0%, #F472B6 100%)'
+    }
+  ];
+
+  const hasBridge = typeof window.AndroidBridge !== 'undefined';
+
+  function formatDateKey(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatTimeHHmm(dateObj) {
+    const h = String(dateObj.getHours()).padStart(2, '0');
+    const m = String(dateObj.getMinutes()).padStart(2, '0');
+    return `${h}:${m}`;
+  }
+
+  function getTodayKey() {
+    return formatDateKey(new Date());
+  }
+
+  function daysAgoKey(n) {
+    const d = new Date();
+    d.setDate(d.getDate() - n);
+    return formatDateKey(d);
+  }
+
+  function buildInitialState() {
+    const today = getTodayKey();
+    const h1 = { id: 'h_water', name: '喝一杯溫水', time: '08:30', themeId: 'ocean', customPhoto: '' };
+    const h2 = { id: 'h_stretch', name: '伸展五分鐘', time: '21:00', themeId: 'forest', customPhoto: '' };
+    const h3 = { id: 'h_read', name: '靜心閱讀十頁', time: '', themeId: 'dawn', customPhoto: '' };
+
+    return {
+      isPro: hasBridge ? !!window.AndroidBridge.isProUser() : false,
+      quoteIndex: new Date().getDate() % QUOTES.length,
+      stepGoal: hasBridge ? Number(window.AndroidBridge.getStepGoal() || 0) : 0,
+      stepNotif: hasBridge ? !!window.AndroidBridge.isStepNotifEnabled() : false,
+      todaySteps: hasBridge ? Number(window.AndroidBridge.getTodaySteps() || 0) : 0,
+      stepHistory: { [today]: hasBridge ? Number(window.AndroidBridge.getTodaySteps() || 0) : 0 },
+      habits: [h1, h2, h3],
+      logs: []
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return buildInitialState();
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.habits)) parsed.habits = [];
+      if (!Array.isArray(parsed.logs)) parsed.logs = [];
+      if (!parsed.stepHistory || typeof parsed.stepHistory !== 'object') parsed.stepHistory = {};
+      if (hasBridge) {
+        parsed.todaySteps = Number(window.AndroidBridge.getTodaySteps() || 0);
+        parsed.stepGoal = Number(window.AndroidBridge.getStepGoal() || 0);
+        parsed.stepNotif = !!window.AndroidBridge.isStepNotifEnabled();
+        parsed.isPro = !!window.AndroidBridge.isProUser();
+        try {
+          const nativeHist = JSON.parse(window.AndroidBridge.getStepHistoryJson() || '{}');
+          parsed.stepHistory = Object.assign({}, parsed.stepHistory, nativeHist);
+        } catch (_) {}
+      }
+      parsed.stepHistory[getTodayKey()] = parsed.todaySteps || 0;
+      return parsed;
+    } catch (_) {
+      return buildInitialState();
+    }
+  }
+
+  let state = loadState();
+  let currentPage = 0;
+  let selectedThemeId = THEMES[0].id;
+  let pendingCustomPhoto = '';
+  let selectedFilterHabit = 'ALL';
+  let selectedHeatmapDate = '';
+  let currentLogPage = 1;
+  let selectedPlan = 'yearly';
+
+  function saveState() {
+    state.stepHistory[getTodayKey()] = state.todaySteps || 0;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2100);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Strictly newest date+time first
+  function sortLogsDesc(logs) {
+    return logs.slice().sort((a, b) => {
+      const ka = `${a.date || ''} ${a.time || '00:00'} ${String(a.ts || 0).padStart(15, '0')}`;
+      const kb = `${b.date || ''} ${b.time || '00:00'} ${String(b.ts || 0).padStart(15, '0')}`;
+      return kb.localeCompare(ka);
+    });
+  }
+
+  function getThemeObj(themeId) {
+    return THEMES.find(t => t.id === themeId) || THEMES[0];
+  }
+
+  function getHabitBannerStyle(habit) {
+    if (habit.customPhoto) {
+      return `background-image: url('${habit.customPhoto}');`;
+    }
+    const theme = getThemeObj(habit.themeId);
+    return `background: ${theme.bg};`;
+  }
+
+  // Native Callbacks
+  window.onNativeStepsUpdated = function(steps) {
+    state.todaySteps = Number(steps || 0);
+    state.stepHistory[getTodayKey()] = state.todaySteps;
+    saveState();
+    renderSteps();
+  };
+
+  window.onNativeNotifUpdated = function(enabled) {
+    state.stepNotif = !!enabled;
+    saveState();
+    renderSteps();
+  };
+
+  window.onNativeProUpdated = function(isPro) {
+    state.isPro = !!isPro;
+    saveState();
+    renderAll();
+    closeModal('proModal');
+  };
+
+  window.handleAndroidBack = function() {
+    const modals = ['pdfModal', 'proModal', 'goalModal'];
+    for (const id of modals) {
+      if (document.getElementById(id).classList.contains('open')) {
+        closeModal(id);
+        return true;
+      }
+    }
+    if (currentPage !== 0) {
+      goToPage(0);
+      return true;
+    }
+    return false;
+  };
+
+  // Navigation & Swipe
+  window.goToPage = function(index) {
+    currentPage = Math.max(0, Math.min(2, index));
+    const track = document.getElementById('swipeTrack');
+    track.classList.remove('dragging');
+    track.style.transform = `translate3d(-${currentPage * 33.3333}%, 0, 0)`;
+    for (let i = 0; i < 3; i++) {
+      document.getElementById(`navBtn${i}`).classList.toggle('active', i === currentPage);
+    }
+    if (currentPage === 1) renderFootprint();
+  };
+
+  (function initSwipe() {
+    const vp = document.getElementById('swipeViewport');
+    const track = document.getElementById('swipeTrack');
+    let startX = 0, startY = 0, deltaX = 0;
+    let isDragging = false, lockDir = null;
+
+    function onStart(x, y, target) {
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA')) return;
+      startX = x;
+      startY = y;
+      deltaX = 0;
+      isDragging = true;
+      lockDir = null;
+    }
+
+    function onMove(x, y) {
+      if (!isDragging) return;
+      const dx = x - startX;
+      const dy = y - startY;
+      if (!lockDir) {
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
+          lockDir = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'h' : 'v';
+        }
+      }
+      if (lockDir === 'h') {
+        deltaX = dx;
+        track.classList.add('dragging');
+        const vpW = vp.clientWidth || 1;
+        let offsetPct = -(currentPage * 33.3333) + (deltaX / vpW) * 33.3333;
+        if (offsetPct > 3) offsetPct = 3;
+        if (offsetPct < -69.66) offsetPct = -69.66;
+        track.style.transform = `translate3d(${offsetPct}%, 0, 0)`;
+      }
+    }
+
+    function onEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+      if (lockDir === 'h') {
+        const threshold = 52;
+        if (deltaX < -threshold && currentPage < 2) {
+          goToPage(currentPage + 1);
+        } else if (deltaX > threshold && currentPage > 0) {
+          goToPage(currentPage - 1);
+        } else {
+          goToPage(currentPage);
+        }
+      }
+      lockDir = null;
+    }
+
+    vp.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY, e.target);
+    }, { passive: true });
+    vp.addEventListener('touchmove', e => {
+      if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    vp.addEventListener('touchend', onEnd, { passive: true });
+
+    // Mouse drag support for desktop preview
+    vp.addEventListener('mousedown', e => onStart(e.clientX, e.clientY, e.target));
+    window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', onEnd);
+  })();
+
+  // Quote
+  window.nextQuote = function() {
+    state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
+    saveState();
+    renderQuote();
+  };
+
+  function renderQuote() {
+    document.getElementById('dailyQuoteText').textContent = QUOTES[state.quoteIndex % QUOTES.length];
+  }
+
+  // Pedometer
+  window.addTestSteps = function(delta) {
+    if (hasBridge) {
+      state.todaySteps = Number(window.AndroidBridge.addTestSteps(delta));
+    } else {
+      state.todaySteps = (state.todaySteps || 0) + delta;
+    }
+    state.stepHistory[getTodayKey()] = state.todaySteps;
+    saveState();
+    renderSteps();
+    showToast(`已記錄 +${delta} 步`);
+  };
+
+  window.toggleStepNotif = function(checked) {
+    state.stepNotif = !!checked;
+    if (hasBridge) {
+      window.AndroidBridge.setStepNotifEnabled(state.stepNotif);
+    }
+    saveState();
+    showToast(state.stepNotif ? '已開啟通知列步數顯示' : '已關閉通知列步數顯示');
+  };
+
+  window.openGoalModal = function() {
+    document.getElementById('goalInput').value = state.stepGoal > 0 ? state.stepGoal : '';
+    openModal('goalModal');
+  };
+
+  window.saveStepGoalFromInput = function() {
+    const val = parseInt(document.getElementById('goalInput').value, 10);
+    saveStepGoal(isNaN(val) || val <= 0 ? 0 : val);
+  };
+
+  window.saveStepGoal = function(goal) {
+    state.stepGoal = Math.max(0, goal || 0);
+    if (hasBridge) {
+      window.AndroidBridge.setStepGoal(state.stepGoal);
+    }
+    saveState();
+    renderSteps();
+    closeModal('goalModal');
+    showToast(state.stepGoal > 0 ? `已設定目標 ${state.stepGoal.toLocaleString()} 步` : '已清除步數目標');
+  };
+
+  function renderSteps() {
+    const steps = state.todaySteps || 0;
+    const goal = state.stepGoal || 0;
+    document.getElementById('todayStepsNum').textContent = steps.toLocaleString();
+    document.getElementById('stepNotifToggle').checked = !!state.stepNotif;
+    document.getElementById('goalBtnLabel').textContent = goal > 0 ? '修改目標' : '設定目標';
+
+    const wrap = document.getElementById('stepProgressWrap');
+    const hint = document.getElementById('stepMoodHint');
+    if (goal > 0) {
+      const pct = Math.min(100, Math.round((steps / goal) * 100));
+      wrap.style.display = 'block';
+      document.getElementById('stepGoalText').textContent = `目標 ${goal.toLocaleString()} 步`;
+      document.getElementById('stepPercentText').textContent = `${pct}%`;
+      document.getElementById('stepProgressBar').style.width = `${pct}%`;
+      hint.textContent = steps >= goal ? '今天走得很棒！' : '一步一步慢慢累積';
+    } else {
+      wrap.style.display = 'none';
+      hint.textContent = '無目標模式 · 慢慢走';
+    }
+  }
+
+  // Today Habits & Check-in
+  function renderTodayHabits() {
+    const container = document.getElementById('todayHabitsContainer');
+    if (state.habits.length === 0) {
+      container.innerHTML = `
+        <div class="empty-card">
+          <div class="empty-icon">🌱</div>
+          <div class="empty-title">目前還沒有設定習慣</div>
+          <div class="empty-desc">從一個微小、沒有壓力的小動作開始吧。<br/>你可以在設定頁隨時新增或調整習慣。</div>
+          <button class="primary-btn" onclick="goToPage(2)">前往設定新增習慣</button>
+        </div>
+      `;
+      return;
+    }
+
+    const today = getTodayKey();
+    container.innerHTML = state.habits.map(h => {
+      const theme = getThemeObj(h.themeId);
+      const todayCount = state.logs.filter(l => l.habitId === h.id && l.date === today).length;
+      const badgeEmoji = h.customPhoto ? '🖼️' : theme.emoji;
+      const reminderStr = h.time ? `🔔 ${escapeHtml(h.time)}` : '自由節奏';
+
+      return `
+        <div class="habit-card">
+          <div class="habit-banner" style="${getHabitBannerStyle(h)}">
+            <div class="habit-banner-left">
+              <div class="habit-name">${badgeEmoji} ${escapeHtml(h.name)}</div>
+              <div class="habit-meta"><span>${reminderStr}</span></div>
+            </div>
+            <div class="habit-banner-right">
+              <span class="today-count-badge">今日 ${todayCount} 次</span>
+            </div>
+          </div>
+          <div class="habit-body">
+            <div class="note-input-row">
+              <input id="note_${h.id}" class="note-input" type="text" maxlength="10"
+                placeholder="寫下小備註（最多 10 字，選填）"
+                oninput="updateNoteCounter('${h.id}')" />
+              <span id="counter_${h.id}" class="note-counter">0/10</span>
+            </div>
+            <div class="checkin-btns">
+              <button class="btn-std" onclick="doCheckIn('${h.id}', 'standard')">✓ 標準完成</button>
+              <button class="btn-micro" onclick="doCheckIn('${h.id}', 'micro')">🌱 微完成</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.updateNoteCounter = function(habitId) {
+    const inp = document.getElementById(`note_${habitId}`);
+    const cnt = document.getElementById(`counter_${habitId}`);
+    if (inp && cnt) cnt.textContent = `${inp.value.length}/10`;
+  };
+
+  window.doCheckIn = function(habitId, type) {
+    const habit = state.habits.find(h => h.id === habitId);
+    if (!habit) return;
+    const inp = document.getElementById(`note_${habitId}`);
+    const note = inp ? inp.value.trim().slice(0, 10) : '';
+    const now = new Date();
+    const log = {
+      id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      habitId: habit.id,
+      habitName: habit.name,
+      date: formatDateKey(now),
+      time: formatTimeHHmm(now),
+      ts: now.getTime(),
+      type: type,
+      note: note
+    };
+    state.logs.unshift(log);
+    saveState();
+    renderTodayHabits();
+    renderFootprint();
+    showToast(type === 'standard' ? `已完成「${habit.name}」✓` : `微完成「${habit.name}」🌱`);
+  };
+
+  // Footprint Tab
+  function getOrphanedLogs() {
+    const activeIds = new Set(state.habits.map(h => h.id));
+    return state.logs.filter(l => !activeIds.has(l.habitId));
+  }
+
+  window.clearOrphanedLogs = function() {
+    const activeIds = new Set(state.habits.map(h => h.id));
+    const before = state.logs.length;
+    state.logs = state.logs.filter(l => activeIds.has(l.habitId));
+    const removed = before - state.logs.length;
+    saveState();
+    currentLogPage = 1;
+    renderFootprint();
+    showToast(`已清理 ${removed} 筆已刪除習慣的紀錄`);
+  };
+
+  window.onFootprintFilterChange = function() {
+    selectedFilterHabit = document.getElementById('footprintHabitSelect').value;
+    currentLogPage = 1;
+    selectedHeatmapDate = '';
+    renderFootprint();
+  };
+
+  function getFilteredLogs() {
+    let list = state.logs;
+    if (selectedFilterHabit !== 'ALL') {
+      list = list.filter(l => l.habitId === selectedFilterHabit);
+    }
+    return sortLogsDesc(list);
+  }
+
+  function levelFromCount(count) {
+    if (count <= 0) return 0;
+    if (count >= 6) return 6;
+    return count;
+  }
+
+  function build90DayCounts(logs) {
+    const map = {};
+    logs.forEach(l => {
+      map[l.date] = (map[l.date] || 0) + 1;
+    });
+    const days = [];
+    for (let i = 89; i >= 0; i--) {
+      const dk = daysAgoKey(i);
+      const cnt = map[dk] || 0;
+      days.push({ date: dk, count: cnt, level: levelFromCount(cnt) });
+    }
+    return days;
+  }
+
+  window.selectHeatmapCell = function(dateKey, count) {
+    selectedHeatmapDate = dateKey;
+    document.getElementById('hmSelectedInfo').textContent =
+      `📅 ${dateKey}：共打卡 ${count} 次`;
+    renderHeatmapOnly();
+  };
+
+  function renderHeatmapOnly() {
+    const logs = getFilteredLogs();
+    const days = build90DayCounts(logs);
+    const grid = document.getElementById('heatmapGrid');
+    grid.innerHTML = days.map(d => {
+      const sel = d.date === selectedHeatmapDate ? ' selected' : '';
+      return `<div class="hm-cell hm-lv-${d.level}${sel}" title="${d.date} (${d.count}次)" onclick="selectHeatmapCell('${d.date}', ${d.count})"></div>`;
+    }).join('');
+  }
+
+  window.changeLogPage = function(delta) {
+    currentLogPage += delta;
+    renderFootprint();
+  };
+
+  function renderFootprint() {
+    // Filter select
+    const sel = document.getElementById('footprintHabitSelect');
+    const prevVal = selectedFilterHabit;
+    let opts = `<option value="ALL">全部習慣</option>`;
+    state.habits.forEach(h => {
+      opts += `<option value="${h.id}">${escapeHtml(h.name)}</option>`;
+    });
+    sel.innerHTML = opts;
+    if (prevVal === 'ALL' || state.habits.some(h => h.id === prevVal)) {
+      sel.value = prevVal;
+    } else {
+      selectedFilterHabit = 'ALL';
+      sel.value = 'ALL';
+    }
+
+    // Orphan check
+    const orphans = getOrphanedLogs();
+    const orphanBar = document.getElementById('orphanBar');
+    if (orphans.length > 0) {
+      orphanBar.style.display = 'flex';
+      document.getElementById('orphanText').textContent = `有 ${orphans.length} 筆來自已刪除習慣的紀錄`;
+    } else {
+      orphanBar.style.display = 'none';
+    }
+
+    // Heatmap
+    if (!selectedHeatmapDate) {
+      document.getElementById('hmSelectedInfo').textContent = '點選下方任一格查看該日打卡次數';
+    }
+    renderHeatmapOnly();
+
+    // Paginated Logs (8/page, strictly newest -> oldest)
+    const logs = getFilteredLogs();
+    document.getElementById('logTotalBadge').textContent = `共 ${logs.length} 筆`;
+    const listEl = document.getElementById('logListContainer');
+    const pagRow = document.getElementById('paginationRow');
+
+    if (logs.length === 0) {
+      listEl.innerHTML = `
+        <div style="text-align:center; padding:24px 10px; color:var(--ink-muted); font-size:13px;">
+          這裡還沒有打卡紀錄，回到「今日」慢慢留下第一個足跡吧 🌱
+        </div>
+      `;
+      pagRow.style.display = 'none';
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(logs.length / LOGS_PER_PAGE));
+    if (currentLogPage > totalPages) currentLogPage = totalPages;
+    if (currentLogPage < 1) currentLogPage = 1;
+
+    const startIdx = (currentLogPage - 1) * LOGS_PER_PAGE;
+    const pageItems = logs.slice(startIdx, startIdx + LOGS_PER_PAGE);
+
+    listEl.innerHTML = pageItems.map(l => {
+      const isMicro = l.type === 'micro';
+      const tagHtml = isMicro
+        ? `<span class="log-tag micro">🌱 微完成</span>`
+        : `<span class="log-tag std">✓ 標準完成</span>`;
+      const noteHtml = l.note ? `<div class="log-note">「${escapeHtml(l.note)}」</div>` : '';
+      return `
+        <div class="log-item">
+          <div class="log-left">
+            <div class="log-top-line">
+              <span class="log-habit">${escapeHtml(l.habitName)}</span>
+              ${tagHtml}
+            </div>
+            ${noteHtml}
+          </div>
+          <div class="log-time">
+            <div>${escapeHtml(l.date)}</div>
+            <div>${escapeHtml(l.time || '--:--')}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    pagRow.style.display = totalPages > 1 ? 'flex' : 'none';
+    document.getElementById('pageInfoText').textContent = `第 ${currentLogPage} / ${totalPages} 頁`;
+    document.getElementById('prevPageBtn').disabled = currentLogPage <= 1;
+    document.getElementById('nextPageBtn').disabled = currentLogPage >= totalPages;
+  }
+
+  // Settings Tab
+  function renderThemePicker() {
+    const grid = document.getElementById('themeGrid');
+    let html = THEMES.map(t => {
+      const sel = (!pendingCustomPhoto && selectedThemeId === t.id) ? ' selected' : '';
+      return `
+        <div class="theme-chip${sel}" style="background:${t.bg};" onclick="selectTheme('${t.id}')">
+          <span class="theme-emoji">${t.emoji}</span>
+          <span>${t.name}</span>
+        </div>
+      `;
+    }).join('');
+
+    const photoSel = pendingCustomPhoto ? ' selected has-photo' : '';
+    const photoStyle = pendingCustomPhoto ? `background-image:url('${pendingCustomPhoto}');` : '';
+    const photoLabel = state.isPro ? (pendingCustomPhoto ? '已選照片' : '相簿圖片') : '相簿 🔒';
+    html += `
+      <div class="theme-chip photo-chip${photoSel}" style="${photoStyle}" onclick="onClickCustomPhoto()">
+        <span class="theme-emoji">🖼️</span>
+        <span>${photoLabel}</span>
+      </div>
+    `;
+    grid.innerHTML = html;
+  }
+
+  window.selectTheme = function(id) {
+    selectedThemeId = id;
+    pendingCustomPhoto = '';
+    renderThemePicker();
+  };
+
+  window.onClickCustomPhoto = function() {
+    if (!state.isPro) {
+      openProModal('自訂相簿底圖為「慢漫 Pro」專屬功能，升級即可為每個習慣換上療癒照片。');
+      return;
+    }
+    document.getElementById('customPhotoInput').click();
+  };
+
+  window.handlePhotoFileSelected = function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        // Compress slightly so localStorage stays fast and spacious
+        const canvas = document.createElement('canvas');
+        const maxW = 720;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        pendingCustomPhoto = canvas.toDataURL('image/jpeg', 0.78);
+        renderThemePicker();
+        showToast('已套用相簿底圖預覽');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  window.addHabit = function() {
+    if (!state.isPro && state.habits.length >= FREE_HABIT_LIMIT) {
+      openProModal('免費版最多可設定 3 組習慣。升級「慢漫 Pro」即可解鎖無限組習慣設定！');
+      return;
+    }
+    const nameInput = document.getElementById('newHabitName');
+    const timeInput = document.getElementById('newHabitTime');
+    const name = nameInput.value.trim();
+    if (!name) {
+      showToast('請先輸入習慣名稱喔');
+      nameInput.focus();
+      return;
+    }
+    const time = timeInput.value.trim();
+    const habit = {
+      id: 'h_' + Date.now(),
+      name: name,
+      time: time,
+      themeId: selectedThemeId,
+      customPhoto: pendingCustomPhoto || ''
+    };
+    state.habits.push(habit);
+    if (hasBridge && time) {
+      window.AndroidBridge.scheduleReminder(habit.id, habit.name, time);
+    }
+    nameInput.value = '';
+    timeInput.value = '';
+    pendingCustomPhoto = '';
+    saveState();
+    renderAll();
+    showToast(`已新增習慣「${habit.name}」`);
+  };
+
+  window.deleteHabit = function(habitId) {
+    const idx = state.habits.findIndex(h => h.id === habitId);
+    if (idx === -1) return;
+    const removed = state.habits[idx];
+    state.habits.splice(idx, 1);
+    if (hasBridge) {
+      window.AndroidBridge.cancelReminder(habitId);
+    }
+    saveState();
+    renderAll();
+    showToast(`已刪除「${removed.name}」`);
+  };
+
+  function renderSettings() {
+    const quotaBadge = document.getElementById('habitQuotaBadge');
+    quotaBadge.textContent = state.isPro
+      ? `${state.habits.length} 組（無限）`
+      : `${state.habits.length} / ${FREE_HABIT_LIMIT} 組`;
+
+    document.getElementById('quotaHintText').textContent = state.isPro
+      ? '慢漫 Pro 已啟用：可設定無限組習慣與自訂相簿底圖'
+      : '免費版最多可設定 3 組習慣；慢漫 Pro 解鎖無限組與相簿底圖';
+
+    document.getElementById('devProToggle').checked = !!state.isPro;
+    renderThemePicker();
+
+    const listEl = document.getElementById('manageHabitsList');
+    if (state.habits.length === 0) {
+      listEl.innerHTML = `<div style="text-align:center; padding:18px 8px; font-size:13px; color:var(--ink-muted);">目前有 0 個習慣，隨時可從上方卡片新增 🌱</div>`;
+      return;
+    }
+
+    listEl.innerHTML = state.habits.map(h => {
+      const theme = getThemeObj(h.themeId);
+      const dotStyle = h.customPhoto ? `background-image:url('${h.customPhoto}');` : `background:${theme.bg};`;
+      const icon = h.customPhoto ? '🖼️' : theme.emoji;
+      const sub = h.time ? `每日提醒 ${escapeHtml(h.time)}` : '未設定提醒';
+      return `
+        <div class="manage-row">
+          <div class="manage-dot" style="${dotStyle}">${icon}</div>
+          <div class="manage-info">
+            <div class="manage-name">${escapeHtml(h.name)}</div>
+            <div class="manage-sub">${sub}</div>
+          </div>
+          <button class="del-btn" onclick="deleteHabit('${h.id}')">刪除</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Pro Subscription Modal (Monthly NT$60 / Yearly NT$600, Save 17%)
+  window.openProModal = function(reason) {
+    document.getElementById('proReasonText').textContent =
+      reason || '給自己更寬廣的慢活空間，依照自己的節奏溫柔累積每一天。';
+    selectPlan(selectedPlan);
+    openModal('proModal');
+  };
+
+  window.selectPlan = function(plan) {
+    selectedPlan = plan === 'monthly' ? 'monthly' : 'yearly';
+    document.getElementById('planMonthly').classList.toggle('selected', selectedPlan === 'monthly');
+    document.getElementById('planYearly').classList.toggle('selected', selectedPlan === 'yearly');
+    const btn = document.getElementById('subscribeBtn');
+    if (selectedPlan === 'yearly') {
+      btn.textContent = '立即訂閱年方案 · NT$600 / 年（省 17%）';
+    } else {
+      btn.textContent = '立即訂閱月方案 · NT$60 / 月';
+    }
+  };
+
+  window.confirmSubscribe = function() {
+    if (hasBridge) {
+      window.AndroidBridge.requestProPurchase(selectedPlan);
+    } else {
+      state.isPro = true;
+      saveState();
+      renderAll();
+      closeModal('proModal');
+      showToast(selectedPlan === 'yearly'
+        ? '已解鎖慢漫 Pro（年訂閱 NT$600，省 17%）'
+        : '已解鎖慢漫 Pro（月訂閱 NT$60）');
+    }
+  };
+
+  window.toggleProDirect = function(enabled) {
+    state.isPro = !!enabled;
+    if (hasBridge) {
+      window.AndroidBridge.setProUser(state.isPro);
+    }
+    saveState();
+    renderAll();
+    showToast(state.isPro ? '已切換為慢漫 Pro' : '已切換為免費版');
+  };
+
+  // PDF Report (Pro)
+  window.handlePdfClick = function() {
+    if (!state.isPro) {
+      openProModal('匯出完整 A4 PDF 足跡報表（含每日步數、6 階熱力圖、時間與備註）為「慢漫 Pro」專屬功能。');
+      return;
+    }
+    buildPdfPreview();
+    openModal('pdfModal');
+  };
+
+  function buildPdfPreview() {
+    const logs = getFilteredLogs(); // strictly newest -> oldest
+    const days90 = build90DayCounts(logs);
+    const filterName = selectedFilterHabit === 'ALL'
+      ? '全部習慣'
+      : (state.habits.find(h => h.id === selectedFilterHabit)?.name || '全部習慣');
+
+    // Daily step records strictly newest -> oldest
+    const stepEntries = Object.keys(state.stepHistory || {})
+      .sort((a, b) => b.localeCompare(a))
+      .slice(0, 30);
+
+    const stepRows = stepEntries.length > 0
+      ? stepEntries.map(d => {
+          const val = Number(state.stepHistory[d] || 0);
+          return `<tr><td>${escapeHtml(d)}</td><td style="font-weight:700; color:var(--sage);">${val.toLocaleString()} 步</td></tr>`;
+        }).join('')
+      : `<tr><td colspan="2" style="color:var(--ink-muted);">尚無步數紀錄</td></tr>`;
+
+    const hmHtml = days90.map(d =>
+      `<div class="hm-cell hm-lv-${d.level}" style="cursor:default;"></div>`
+    ).join('');
+
+    const logRows = logs.length > 0
+      ? logs.slice(0, 60).map(l => {
+          const typeLabel = l.type === 'micro' ? '🌱 微完成' : '✓ 標準';
+          return `
+            <tr>
+              <td>${escapeHtml(l.date)} ${escapeHtml(l.time || '--:--')}</td>
+              <td>${escapeHtml(l.habitName)}</td>
+              <td>${typeLabel}</td>
+              <td>${escapeHtml(l.note || '—')}</td>
+            </tr>
+          `;
+        }).join('')
+      : `<tr><td colspan="4" style="color:var(--ink-muted);">尚無打卡明細</td></tr>`;
+
+    document.getElementById('pdfContentArea').innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--sage); padding-bottom:8px;">
+        <div>
+          <div style="font-family:var(--kai-font); font-size:22px; font-weight:700; color:var(--ink);">慢漫 · 溫柔足跡報表</div>
+          <div style="font-size:12px; color:var(--ink-sub); margin-top:2px;">篩選範圍：${escapeHtml(filterName)} · 共 ${logs.length} 筆打卡</div>
+        </div>
+        <div style="font-size:11px; color:var(--ink-muted);">產出日期：${getTodayKey()}</div>
+      </div>
+
+      <div class="pdf-section-title">👟 每日步數統計紀錄（由新到舊）</div>
+      <table class="pdf-table">
+        <thead><tr><th>日期</th><th>累積步數</th></tr></thead>
+        <tbody>${stepRows}</tbody>
+      </table>
+
+      <div class="pdf-section-title">🟩 近 90 日 6 階鮮明熱力圖</div>
+      <div class="heatmap-grid" style="margin-bottom:8px;">${hmHtml}</div>
+      <div class="hm-legend-card" style="margin-bottom:4px;">
+        <span>強度分級</span>
+        <div class="hm-legend-items">
+          <span class="hm-legend-item"><span class="hm-swatch hm-lv-0"></span>0</span>
+          <span class="hm-legend-item"><span class="hm-swatch hm-lv-1"></span>1</span>
+          <span class="hm-legend-item"><span class="hm-swatch hm-lv-2"></span>2</span>
+          <span class="hm-legend-item"><span class="hm-swatch hm-lv-3"></span>3</span>
+          <span class="hm-legend-item"><span class="hm-swatch hm-lv-4"></span>4</span>
+          <span class="hm-legend-item"><span class="hm-swatch hm-lv-5"></span>5</span>
+          <span class="hm-legend-item"><span class="hm-swatch hm-lv-6"></span>6+</span>
+        </div>
+      </div>
+
+      <div class="pdf-section-title">📝 每日打卡時間與備註明細（由新到舊）</div>
+      <table class="pdf-table">
+        <thead><tr><th>日期與時間</th><th>習慣</th><th>類型</th><th>備註</th></tr></thead>
+        <tbody>${logRows}</tbody>
+      </table>
+    `;
+  }
+
+  window.triggerExportPdf = function() {
+    if (hasBridge) {
+      window.AndroidBridge.printPdfReport();
+    } else {
+      window.print();
+    }
+  };
+
+  // Modals
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  window.closeModal = function(id) {
+    document.getElementById(id).classList.remove('open');
+  };
+  window.closeModalOnBackdrop = function(e, id) {
+    if (e.target && e.target.id === id) closeModal(id);
+  };
+
+  function renderHeader() {
+    const pill = document.getElementById('proStatusPill');
+    if (state.isPro) {
+      pill.textContent = '👑 慢漫 Pro';
+      pill.className = 'pro-pill active';
+    } else {
+      pill.textContent = '免費版 · 升級 Pro';
+      pill.className = 'pro-pill free';
+    }
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderQuote();
+    renderSteps();
+    renderTodayHabits();
+    renderFootprint();
+    renderSettings();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
