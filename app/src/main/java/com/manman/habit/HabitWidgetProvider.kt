@@ -14,6 +14,8 @@ import android.widget.RemoteViews
 import android.widget.Toast
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.NumberFormat
+import java.util.Locale
 
 class HabitWidgetProvider : AppWidgetProvider() {
 
@@ -58,6 +60,29 @@ class HabitWidgetProvider : AppWidgetProvider() {
             }
             val habits = root.optJSONArray("habits") ?: JSONArray()
             val logs = root.optJSONArray("logs") ?: JSONArray()
+
+            // Live Step Badge & Optional Progress Bar on 4x2 Widget
+            val stepSummary = HabitStore.getStepSummary(context)
+            val fmt = NumberFormat.getIntegerInstance(Locale.US)
+            if (stepSummary.goal > 0) {
+                views.setTextViewText(
+                    R.id.widget_step_badge,
+                    "👟 ${fmt.format(stepSummary.todaySteps)}/${fmt.format(stepSummary.goal)}"
+                )
+                views.setViewVisibility(R.id.widget_step_progress, View.VISIBLE)
+                views.setProgressBar(
+                    R.id.widget_step_progress,
+                    stepSummary.goal,
+                    stepSummary.todaySteps.coerceAtMost(stepSummary.goal),
+                    false
+                )
+            } else {
+                views.setTextViewText(
+                    R.id.widget_step_badge,
+                    "👟 ${fmt.format(stepSummary.todaySteps)} 步"
+                )
+                views.setViewVisibility(R.id.widget_step_progress, View.GONE)
+            }
 
             val boundId = HabitStore.getWidgetHabitId(context, appWidgetId)
             var habit: JSONObject? = null

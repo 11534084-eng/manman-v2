@@ -18,7 +18,7 @@
     <!-- Top & Bottom Readability Scrims -->
     <ImageView
         android:layout_width="match_parent"
-        android:layout_height="76dp"
+        android:layout_height="88dp"
         android:layout_gravity="top"
         android:scaleType="fitXY"
         android:src="@drawable/widget_scrim_top"
@@ -32,7 +32,7 @@
         android:src="@drawable/widget_scrim_bottom"
         android:contentDescription="@null" />
 
-    <!-- Top Row: Habit Title + ✏️ Memo Trigger + Status Badge -->
+    <!-- Top Row: Habit Title + ✏️ Memo Trigger + Badges + Live Step Pill/Progress -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -40,7 +40,7 @@
         android:orientation="vertical"
         android:paddingStart="14dp"
         android:paddingEnd="12dp"
-        android:paddingTop="11dp">
+        android:paddingTop="10dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -103,10 +103,25 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/widget_step_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/widget_pill_badge"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
+                android:text="👟 0 步"
+                android:textColor="#D8F8DF"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
                 android:id="@+id/widget_memo_line"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="5dp"
                 android:background="@drawable/widget_pill_badge"
                 android:ellipsize="end"
                 android:maxLines="1"
@@ -119,6 +134,18 @@
                 android:textSize="11sp"
                 android:visibility="gone" />
         </LinearLayout>
+
+        <!-- Shown ONLY when user sets a daily step goal -->
+        <ProgressBar
+            android:id="@+id/widget_step_progress"
+            style="@android:style/Widget.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="5dp"
+            android:layout_marginTop="5dp"
+            android:max="100"
+            android:progress="0"
+            android:progressDrawable="@drawable/widget_progress_bar"
+            android:visibility="gone" />
     </LinearLayout>
 
     <!-- Bottom Row: Larger Bottom-Left Standard & Bottom-Right Micro Buttons -->

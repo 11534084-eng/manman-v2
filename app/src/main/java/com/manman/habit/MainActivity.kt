@@ -1,13 +1,19 @@
 package com.manman.habit
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -23,14 +29,35 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.exifinterface.media.ExifInterface
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), SensorEventListener {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private var sensorManager: SensorManager? = null
+    private var foregroundSensorActive = false
+
+    private val stepPermissionsLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { _ ->
+        registerForegroundStepSensor()
+        StepTrackerService.syncServiceState(this)
+        pushStepsToWebView()
+    }
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (!granted) {
+            Toast.makeText(this, "尚未開啟通知權限，提醒時間到時可能無法顯示通知", Toast.LENGTH_LONG).show()
+        } else {
+            StepTrackerService.syncServiceState(this)
+        }
+    }
 
     private val nativeImagePickerLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -60,6 +87,109 @@ class MainActivity : AppCompatActivity() {
         }
         callback.onReceiveValue(null)
     }
+
+    private fun requestStepAndNotificationPermissions() {
+        val needed = mutableListOf<String>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACTIVITY_RECOGNITION)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                needed.add(Manifest.permission.ACTIVITY_RECOGNITION)
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                needed.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        if (needed.isNotEmpty()) {
+            stepPermissionsLauncher.launch(needed.toTypedArray())
+        } else {
+            registerForegroundStepSensor()
+            StepTrackerService.syncServiceState(this)
+            pushStepsToWebView()
+        }
+    }
+
+    private fun ensureNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun hasHardwareStepSensor(): Boolean {
+        val sm = sensorManager ?: return false
+        return sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null ||
+            sm.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR) != null
+    }
+
+    private fun registerForegroundStepSensor() {
+        if (foregroundSensorActive || !StepTrackerService.hasStepPermission(this)) return
+        val sm = sensorManager ?: return
+        val counter = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
+        if (counter != null) {
+            foregroundSensorActive = sm.registerListener(this, counter, SensorManager.SENSOR_DELAY_UI)
+            return
+        }
+        val detector = sm.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
+        if (detector != null) {
+            foregroundSensorActive = sm.registerListener(this, detector, SensorManager.SENSOR_DELAY_UI)
+        }
+    }
+
+    private fun unregisterForegroundStepSensor() {
+        if (foregroundSensorActive) {
+            sensorManager?.unregisterListener(this)
+            foregroundSensorActive = false
+        }
+    }
+
+    private fun buildStepStatusJson(): String {
+        val summary = HabitStore.getStepSummary(this)
+        val obj = JSONObject().apply {
+            put("date", summary.date)
+            put("todaySteps", summary.todaySteps)
+            put("goal", summary.goal)
+            put("notificationEnabled", summary.notificationEnabled)
+            put("hasPermission", StepTrackerService.hasStepPermission(this@MainActivity))
+            put("hasSensor", hasHardwareStepSensor())
+        }
+        return obj.toString()
+    }
+
+    private fun pushStepsToWebView() {
+        if (!::webView.isInitialized) return
+        val jsonArg = JSONObject.quote(buildStepStatusJson())
+        webView.evaluateJavascript("if(window.onNativeStepsUpdated){window.onNativeStepsUpdated($jsonArg);}", null)
+    }
+
+    override fun onSensorChanged(event: SensorEvent?) {
+        val ev = event ?: return
+        when (ev.sensor.type) {
+            Sensor.TYPE_STEP_COUNTER -> {
+                val raw = ev.values.firstOrNull()?.toLong() ?: return
+                HabitStore.recordCumulativeSensorSteps(this, raw)
+                StepTrackerService.refreshNotificationAndWidgets(this)
+                pushStepsToWebView()
+            }
+            Sensor.TYPE_STEP_DETECTOR -> {
+                val count = ev.values.size.coerceAtLeast(1)
+                HabitStore.incrementDetectorSteps(this, count)
+                StepTrackerService.refreshNotificationAndWidgets(this)
+                pushStepsToWebView()
+            }
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     private fun processUriToDataUrl(uri: Uri): String? {
         return try {
@@ -122,6 +252,10 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        sensorManager = getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        ReminderScheduler.syncAllReminders(this)
+        requestStepAndNotificationPermissions()
+
         webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -154,7 +288,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        registerForegroundStepSensor()
+        StepTrackerService.syncServiceState(this)
         webView.evaluateJavascript("if(window.reloadFromNative){window.reloadFromNative();}", null)
+        pushStepsToWebView()
+    }
+
+    override fun onPause() {
+        unregisterForegroundStepSensor()
+        super.onPause()
     }
 
     inner class ManManJsBridge(private val ctx: Context) {
@@ -169,6 +311,49 @@ class MainActivity : AppCompatActivity() {
             HabitStore.saveStateJson(ctx, jsonStr)
             runOnUiThread {
                 HabitWidgetProvider.updateAllWidgets(ctx)
+                StepWidgetProvider.updateAllWidgets(ctx)
+                ReminderScheduler.syncAllReminders(ctx)
+                StepTrackerService.syncServiceState(ctx)
+            }
+        }
+
+        @JavascriptInterface
+        fun getStepStatus(): String {
+            return buildStepStatusJson()
+        }
+
+        @JavascriptInterface
+        fun requestStepPermissions() {
+            runOnUiThread {
+                requestStepAndNotificationPermissions()
+            }
+        }
+
+        @JavascriptInterface
+        fun setStepGoal(goal: Int) {
+            HabitStore.setStepGoal(ctx, goal)
+            runOnUiThread {
+                StepTrackerService.refreshNotificationAndWidgets(ctx)
+                pushStepsToWebView()
+            }
+        }
+
+        @JavascriptInterface
+        fun setStepNotificationEnabled(enabled: Boolean) {
+            HabitStore.setStepNotificationEnabled(ctx, enabled)
+            runOnUiThread {
+                if (enabled) {
+                    requestStepAndNotificationPermissions()
+                }
+                StepTrackerService.syncServiceState(ctx)
+                pushStepsToWebView()
+            }
+        }
+
+        @JavascriptInterface
+        fun requestNotificationPermission() {
+            runOnUiThread {
+                ensureNotificationPermissionIfNeeded()
             }
         }
 
@@ -193,6 +378,25 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(
                     ctx,
                     "請在手機桌面長按空白處 → 小工具 → 新增「慢漫 4×2 習慣打卡」",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+
+        @JavascriptInterface
+        fun requestPinStepWidget() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val manager = AppWidgetManager.getInstance(ctx)
+                    val provider = ComponentName(ctx, StepWidgetProvider::class.java)
+                    if (manager.isRequestPinAppWidgetSupported) {
+                        manager.requestPinAppWidget(provider, null, null)
+                        return@runOnUiThread
+                    }
+                }
+                Toast.makeText(
+                    ctx,
+                    "請在手機桌面長按空白處 → 小工具 → 新增「慢漫 4×1 今日步數」",
                     Toast.LENGTH_LONG
                 ).show()
             }

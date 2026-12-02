@@ -12,6 +12,13 @@ object HabitStore {
     private const val KEY_STATE_JSON = "state_json"
     private const val KEY_WIDGET_PREFIX = "widget_habit_"
 
+    data class StepSummary(
+        val date: String,
+        val todaySteps: Int,
+        val goal: Int,
+        val notificationEnabled: Boolean
+    )
+
     fun clamp10(text: String?): String {
         if (text.isNullOrEmpty()) return ""
         val sb = StringBuilder()
@@ -31,6 +38,20 @@ object HabitStore {
         return text.codePointCount(0, text.length)
     }
 
+    private fun defaultStepsObject(): JSONObject {
+        val today = getTodayStr()
+        val history = JSONObject()
+        history.put(today, 0)
+        return JSONObject().apply {
+            put("date", today)
+            put("todaySteps", 0)
+            put("goal", 0) // 0 = no goal set (display total steps only)
+            put("notificationEnabled", true)
+            put("lastRawSensor", -1L)
+            put("dailyHistory", history)
+        }
+    }
+
     fun defaultStateJson(): String {
         val root = JSONObject()
         val habits = JSONArray()
@@ -42,6 +63,8 @@ object HabitStore {
             h.put("art", art)
             h.put("customImg", "")
             h.put("memo", memo)
+            h.put("reminderEnabled", false)
+            h.put("reminderTime", "")
             habits.put(h)
         }
 
@@ -51,23 +74,210 @@ object HabitStore {
         addHabit("h_write", "寫三句感恩日記", "writing", "")
         addHabit("h_smooth", "晨間順暢深呼吸", "smooth", "")
 
+        val reminder = JSONObject()
+        reminder.put("enabled", false)
+        reminder.put("time", "20:30")
+
         root.put("habits", habits)
         root.put("logs", JSONArray())
         root.put("savedImages", JSONArray())
+        root.put("reminder", reminder)
+        root.put("steps", defaultStepsObject())
         root.put("quoteIndex", 0)
         return root.toString()
     }
 
-    fun getStateJson(context: Context): String {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(KEY_STATE_JSON, null) ?: defaultStateJson().also {
-            prefs.edit().putString(KEY_STATE_JSON, it).apply()
+    private fun ensureStepsNormalized(root: JSONObject) {
+        val today = getTodayStr()
+        val steps = root.optJSONObject("steps") ?: defaultStepsObject().also { root.put("steps", it) }
+        val storedDate = steps.optString("date", today)
+        val history = steps.optJSONObject("dailyHistory") ?: JSONObject().also { steps.put("dailyHistory", it) }
+
+        if (storedDate != today) {
+            val prevSteps = steps.optInt("todaySteps", 0).coerceAtLeast(0)
+            if (storedDate.isNotEmpty()) {
+                history.put(storedDate, prevSteps)
+            }
+            steps.put("date", today)
+            steps.put("todaySteps", 0)
+            history.put(today, 0)
+        } else {
+            val cur = steps.optInt("todaySteps", 0).coerceAtLeast(0)
+            history.put(today, cur)
+        }
+
+        if (!steps.has("goal")) steps.put("goal", 0)
+        if (!steps.has("notificationEnabled")) steps.put("notificationEnabled", true)
+        if (!steps.has("lastRawSensor")) steps.put("lastRawSensor", -1L)
+    }
+
+    fun sanitizeStateJson(jsonStr: String): String {
+        return try {
+            val root = JSONObject(jsonStr)
+            val habits = root.optJSONArray("habits") ?: JSONArray()
+            val validIds = HashSet<String>()
+            for (i in 0 until habits.length()) {
+                val h = habits.getJSONObject(i)
+                val id = h.optString("id")
+                if (id.isNotEmpty()) validIds.add(id)
+            }
+            val logs = root.optJSONArray("logs") ?: JSONArray()
+            val cleanLogs = JSONArray()
+            for (i in 0 until logs.length()) {
+                val l = logs.getJSONObject(i)
+                if (validIds.contains(l.optString("habitId"))) {
+                    cleanLogs.put(l)
+                }
+            }
+            root.put("logs", cleanLogs)
+            ensureStepsNormalized(root)
+            root.toString()
+        } catch (e: Exception) {
+            jsonStr
         }
     }
 
-    fun saveStateJson(context: Context, jsonStr: String) {
+    @Synchronized
+    fun getStateJson(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_STATE_JSON, jsonStr).apply()
+        val raw = prefs.getString(KEY_STATE_JSON, null) ?: return defaultStateJson().also {
+            prefs.edit().putString(KEY_STATE_JSON, it).apply()
+        }
+        val cleaned = sanitizeStateJson(raw)
+        if (cleaned != raw) {
+            prefs.edit().putString(KEY_STATE_JSON, cleaned).apply()
+        }
+        return cleaned
+    }
+
+    @Synchronized
+    fun saveStateJson(context: Context, jsonStr: String) {
+        val cleaned = try {
+            val incoming = JSONObject(jsonStr)
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val existingRaw = prefs.getString(KEY_STATE_JSON, null)
+            if (existingRaw != null) {
+                val existing = JSONObject(existingRaw)
+                val exSteps = existing.optJSONObject("steps")
+                val inSteps = incoming.optJSONObject("steps")
+                if (exSteps != null && inSteps != null) {
+                    // Preserve native sensor's most up-to-date step counter and raw baseline
+                    val exDate = exSteps.optString("date", getTodayStr())
+                    val inDate = inSteps.optString("date", getTodayStr())
+                    if (exDate == inDate) {
+                        val maxSteps = maxOf(exSteps.optInt("todaySteps", 0), inSteps.optInt("todaySteps", 0))
+                        inSteps.put("todaySteps", maxSteps)
+                    }
+                    inSteps.put("lastRawSensor", exSteps.optLong("lastRawSensor", -1L))
+                }
+            }
+            sanitizeStateJson(incoming.toString())
+        } catch (_: Exception) {
+            sanitizeStateJson(jsonStr)
+        }
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_STATE_JSON, cleaned).apply()
+    }
+
+    @Synchronized
+    fun getStepSummary(context: Context): StepSummary {
+        return try {
+            val root = JSONObject(getStateJson(context))
+            val steps = root.optJSONObject("steps") ?: defaultStepsObject()
+            StepSummary(
+                date = steps.optString("date", getTodayStr()),
+                todaySteps = steps.optInt("todaySteps", 0).coerceAtLeast(0),
+                goal = steps.optInt("goal", 0).coerceAtLeast(0),
+                notificationEnabled = steps.optBoolean("notificationEnabled", true)
+            )
+        } catch (_: Exception) {
+            StepSummary(getTodayStr(), 0, 0, true)
+        }
+    }
+
+    @Synchronized
+    fun recordCumulativeSensorSteps(context: Context, rawCumulativeSteps: Long): StepSummary {
+        val root = JSONObject(getStateJson(context))
+        ensureStepsNormalized(root)
+        val steps = root.getJSONObject("steps")
+        val today = getTodayStr()
+        val lastRaw = steps.optLong("lastRawSensor", -1L)
+        var todaySteps = steps.optInt("todaySteps", 0).coerceAtLeast(0)
+
+        if (lastRaw < 0L) {
+            // First hardware sensor reading recorded today
+            steps.put("lastRawSensor", rawCumulativeSteps)
+        } else if (rawCumulativeSteps >= lastRaw) {
+            val delta = (rawCumulativeSteps - lastRaw).toInt().coerceAtLeast(0)
+            todaySteps += delta
+            steps.put("lastRawSensor", rawCumulativeSteps)
+        } else {
+            // Device rebooted (counter reset to 0)
+            val delta = rawCumulativeSteps.toInt().coerceAtLeast(0)
+            todaySteps += delta
+            steps.put("lastRawSensor", rawCumulativeSteps)
+        }
+
+        steps.put("date", today)
+        steps.put("todaySteps", todaySteps)
+        val history = steps.optJSONObject("dailyHistory") ?: JSONObject().also { steps.put("dailyHistory", it) }
+        history.put(today, todaySteps)
+
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_STATE_JSON, root.toString()).apply()
+
+        return StepSummary(
+            date = today,
+            todaySteps = todaySteps,
+            goal = steps.optInt("goal", 0).coerceAtLeast(0),
+            notificationEnabled = steps.optBoolean("notificationEnabled", true)
+        )
+    }
+
+    @Synchronized
+    fun incrementDetectorSteps(context: Context, delta: Int = 1): StepSummary {
+        val root = JSONObject(getStateJson(context))
+        ensureStepsNormalized(root)
+        val steps = root.getJSONObject("steps")
+        val today = getTodayStr()
+        val todaySteps = (steps.optInt("todaySteps", 0) + delta).coerceAtLeast(0)
+        steps.put("date", today)
+        steps.put("todaySteps", todaySteps)
+        val history = steps.optJSONObject("dailyHistory") ?: JSONObject().also { steps.put("dailyHistory", it) }
+        history.put(today, todaySteps)
+
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_STATE_JSON, root.toString()).apply()
+
+        return StepSummary(
+            date = today,
+            todaySteps = todaySteps,
+            goal = steps.optInt("goal", 0).coerceAtLeast(0),
+            notificationEnabled = steps.optBoolean("notificationEnabled", true)
+        )
+    }
+
+    @Synchronized
+    fun setStepGoal(context: Context, newGoal: Int): StepSummary {
+        val root = JSONObject(getStateJson(context))
+        ensureStepsNormalized(root)
+        val steps = root.getJSONObject("steps")
+        val safeGoal = newGoal.coerceAtLeast(0)
+        steps.put("goal", safeGoal)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_STATE_JSON, root.toString()).apply()
+        return getStepSummary(context)
+    }
+
+    @Synchronized
+    fun setStepNotificationEnabled(context: Context, enabled: Boolean): StepSummary {
+        val root = JSONObject(getStateJson(context))
+        ensureStepsNormalized(root)
+        val steps = root.getJSONObject("steps")
+        steps.put("notificationEnabled", enabled)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_STATE_JSON, root.toString()).apply()
+        return getStepSummary(context)
     }
 
     fun bindWidgetToHabit(context: Context, appWidgetId: Int, habitId: String) {
@@ -125,7 +335,6 @@ object HabitStore {
         try {
             val root = JSONObject(getStateJson(context))
             val logs = root.optJSONArray("logs") ?: JSONArray()
-            // 1. Prioritize recent memos from this specific habit
             for (i in logs.length() - 1 downTo 0) {
                 val l = logs.getJSONObject(i)
                 if (l.optString("habitId") == habitId) {
@@ -134,7 +343,6 @@ object HabitStore {
                 }
                 if (result.size >= 4) break
             }
-            // 2. Add recent memos from other habits
             for (i in logs.length() - 1 downTo 0) {
                 if (result.size >= 6) break
                 val l = logs.getJSONObject(i)
@@ -143,7 +351,6 @@ object HabitStore {
             }
         } catch (_: Exception) {}
 
-        // 3. Fill remaining slots with gentle everyday quick-select chips
         val defaults = listOf("剛起床", "精神不錯", "微累慢走", "睡前放鬆", "喝完一杯", "順暢舒心")
         for (d in defaults) {
             if (result.size >= 6) break
@@ -159,9 +366,11 @@ object HabitStore {
             val logs = root.optJSONArray("logs") ?: JSONArray()
 
             var memo = ""
+            var found = false
             for (i in 0 until habits.length()) {
                 val h = habits.getJSONObject(i)
                 if (h.optString("id") == habitId) {
+                    found = true
                     if (overrideMemo != null) {
                         memo = clamp10(overrideMemo.trim())
                         h.put("memo", memo)
@@ -171,6 +380,7 @@ object HabitStore {
                     break
                 }
             }
+            if (!found) return false
 
             val now = Date()
             val dateStr = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(now)

@@ -45,7 +45,7 @@
   .quote-card {
     background: linear-gradient(135deg, #ffffff 0%, #edf6ec 100%);
     border: 1px solid var(--line); border-radius: 18px; padding: 14px 15px;
-    margin-bottom: 14px; box-shadow: 0 4px 14px rgba(30,53,40,0.05);
+    margin-bottom: 12px; box-shadow: 0 4px 14px rgba(30,53,40,0.05);
   }
   .quote-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
   .quote-tag { font-size: 12px; font-weight: 700; color: var(--forest); }
@@ -54,6 +54,73 @@
     border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
   }
   .quote-text { font-size: 14px; line-height: 1.55; color: #284233; margin: 0; }
+
+  /* Today Step Counter Card */
+  .step-card {
+    background: linear-gradient(135deg, #ffffff 0%, #eef7ee 100%);
+    border: 1px solid #cfe2d0; border-radius: 20px; padding: 14px 15px;
+    margin-bottom: 14px; box-shadow: 0 4px 14px rgba(30,53,40,0.05);
+  }
+  .step-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .step-title {
+    font-size: 13px; font-weight: 800; color: var(--forest);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .step-live-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: #e3f2e4; color: #265f3c; border: 1px solid #c3dec5; cursor: pointer;
+  }
+  .step-live-pill.off {
+    background: #f1f4f1; color: #6e8275; border-color: #dce4dc;
+  }
+  .step-main-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-top: 8px; gap: 8px; flex-wrap: wrap;
+  }
+  .step-number-wrap {
+    display: flex; align-items: baseline; gap: 6px;
+  }
+  .step-big-num {
+    font-size: 28px; font-weight: 900; color: var(--ink); letter-spacing: -0.5px;
+  }
+  .step-unit {
+    font-size: 13px; font-weight: 700; color: var(--muted);
+  }
+  .step-goal-badge {
+    font-size: 12px; font-weight: 800; color: var(--forest);
+    background: #e6f3e6; padding: 3px 9px; border-radius: 999px;
+  }
+  .step-progress-track {
+    width: 100%; height: 9px; border-radius: 999px; background: #dceadc;
+    overflow: hidden; margin-top: 9px;
+  }
+  .step-progress-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #589e68 0%, #2f7a4d 100%);
+    transition: width 0.35s ease;
+  }
+  .step-footer-row {
+    margin-top: 10px; display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap;
+  }
+  .step-sub-hint {
+    font-size: 11.5px; color: var(--muted);
+  }
+  .step-action-group {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .step-mini-btn {
+    border: 1px solid #c4dcc6; background: #fff; color: var(--forest);
+    border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .step-perm-banner {
+    margin-top: 9px; padding: 8px 11px; border-radius: 12px;
+    background: #fff8e8; border: 1px solid #ebd7a4;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12px; color: #6c5319; font-weight: 700;
+  }
 
   .habit-card {
     background: var(--card); border: 1px solid var(--line); border-radius: 20px;
@@ -114,21 +181,228 @@
   .nav-icon { font-size: 18px; }
 
   .section-title { font-size: 15px; font-weight: 800; margin: 12px 0 8px; color: var(--ink); }
-  .heatmap-wrap { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 12px; }
+
+  /* Aesthetic Custom Dropdown for Footprint Heatmap */
+  .hm-dropdown {
+    position: relative;
+    margin-bottom: 10px;
+    z-index: 15;
+  }
+  .hm-select-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(135deg, #ffffff 0%, #f3f9f2 100%);
+    border: 1.5px solid #c9decb;
+    border-radius: 16px;
+    padding: 9px 13px;
+    box-shadow: 0 3px 10px rgba(30,53,40,0.04);
+    cursor: pointer;
+    text-align: left;
+  }
+  .hm-select-trigger:active {
+    transform: scale(0.99);
+  }
+  .hm-trigger-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+  .hm-trigger-thumb {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    object-fit: cover;
+    border: 1px solid #d5e5d6;
+    flex-shrink: 0;
+    background: var(--soft);
+  }
+  .hm-trigger-placeholder-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: #e6f2e5;
+    color: var(--forest);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .hm-trigger-text {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hm-trigger-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .hm-count-pill {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--forest);
+    background: #e5f3e6;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .hm-chevron {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #eaf4e9;
+    color: var(--forest);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    transition: transform 0.2s ease;
+  }
+  .hm-dropdown.open .hm-chevron {
+    transform: rotate(180deg);
+  }
+  .hm-select-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1.5px solid #c9decb;
+    border-radius: 18px;
+    padding: 6px;
+    box-shadow: 0 12px 28px rgba(24, 46, 33, 0.14);
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .hm-dropdown.open .hm-select-menu {
+    display: block;
+  }
+  .hm-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .hm-option:hover, .hm-option.active {
+    background: #edf6ec;
+  }
+  .hm-option-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+  }
+  .hm-option-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hm-option-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .hm-option-check {
+    color: var(--forest);
+    font-weight: 900;
+    font-size: 13px;
+  }
+  .hm-option-divider {
+    height: 1px;
+    background: #ebf2eb;
+    margin: 4px 6px;
+  }
+
+  .heatmap-wrap { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 13px; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(30,53,40,0.03); }
   .heatmap-grid { display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px; margin-top: 8px; }
   .hm-cell { aspect-ratio: 1; border-radius: 3px; background: #edf2ec; }
   .hm-cell.l1 { background: #b8dfbd; }
   .hm-cell.l2 { background: #6fb97d; }
   .hm-cell.l3 { background: #2f7a4d; }
+  .hm-legend {
+    margin-top: 8px; display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+    font-size: 10.5px; color: var(--muted);
+  }
+  .hm-legend-box { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 
   .log-item {
     background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
     margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
 
+  /* Pagination Bar (8 per page) */
+  .pagination-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 8px 12px; margin-top: 6px; margin-bottom: 10px;
+  }
+  .page-btn {
+    border: 1px solid var(--line); background: #f6faf5; color: var(--forest);
+    border-radius: 10px; padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+  .page-btn:disabled {
+    opacity: 0.4; cursor: not-allowed; background: #f3f5f3; color: #8a9b90;
+  }
+  .page-info {
+    font-size: 12px; font-weight: 700; color: var(--muted); text-align: center;
+  }
+
   .form-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
   .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
-  .text-input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none; }
+  .text-input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none; background: #fff; color: var(--ink); }
+
+  /* Optional Reminder & Step Switch Controls */
+  .reminder-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #f6faf5; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
+  }
+  .switch-wrap {
+    position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0;
+  }
+  .switch-wrap input { opacity: 0; width: 0; height: 0; }
+  .switch-slider {
+    position: absolute; cursor: pointer; inset: 0; background: #cbd8cd; border-radius: 99px; transition: .2s;
+  }
+  .switch-slider:before {
+    position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+    background: #fff; border-radius: 50%; transition: .2s;
+  }
+  .switch-wrap input:checked + .switch-slider { background: var(--forest); }
+  .switch-wrap input:checked + .switch-slider:before { transform: translateX(20px); }
+  .time-input {
+    border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px;
+    font-size: 14px; font-weight: 700; color: var(--ink); background: #fff;
+  }
+  .rem-badge-btn {
+    border: 1px solid var(--line); background: #f6faf5; color: var(--muted);
+    border-radius: 10px; padding: 6px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .rem-badge-btn.active {
+    background: #e5f3e6; border-color: #9ec8a5; color: var(--forest);
+  }
 
   .art-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
   .art-opt {
@@ -159,6 +433,12 @@
   .secondary-btn { width: 100%; margin-top: 8px; border: 1px solid var(--forest); border-radius: 14px; padding: 11px; background: #fff; color: var(--forest); font-size: 13px; font-weight: 800; cursor: pointer; }
   .small-btn { border: 1px solid var(--line); background: #f6faf5; color: var(--forest); border-radius: 10px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .del-btn { border: none; background: #fdecea; color: var(--warn); border-radius: 10px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+  .preset-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .preset-chip {
+    border: 1px solid #c5ddc7; background: #f3f9f2; color: var(--forest);
+    border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
 
   .modal-backdrop {
     display: none; position: fixed; inset: 0; z-index: 45;
@@ -219,6 +499,7 @@
   </header>
 
   <main class="container">
+    <!-- TAB 1: TODAY -->
     <section id="tab-today" class="tab-panel active">
       <div class="quote-card">
         <div class="quote-head">
@@ -227,21 +508,86 @@
         </div>
         <p id="quote-text" class="quote-text"></p>
       </div>
+
+      <!-- Today Step Counter Card -->
+      <div id="today-step-card" class="step-card"></div>
+
       <div id="today-habits-list"></div>
     </section>
 
+    <!-- TAB 2: FOOTPRINT (Dropdown selector for heatmap defaulting to 1st habit + 8-per-page logs) -->
     <section id="tab-history" class="tab-panel">
       <div class="section-title">近 90 日習慣熱力圖</div>
+      <div id="history-heatmap-selector"></div>
       <div id="history-heatmaps"></div>
-      <div class="section-title">打卡時間與備註明細</div>
+      <div class="section-title">打卡時間與備註明細（每頁 8 筆）</div>
       <div id="history-log-list"></div>
+      <div id="history-pagination"></div>
     </section>
 
+    <!-- TAB 3: SETTINGS -->
     <section id="tab-settings" class="tab-panel">
+      <!-- Step Counter & Notification Bar Settings Card -->
+      <div class="form-card">
+        <div class="section-title" style="margin-top:0;">👟 計步器與通知列設定（選填）</div>
+        <div style="font-size:12px;color:#617869;margin-bottom:10px;">
+          不設定目標時僅顯示今日總步數；設定目標後，App、桌面小工具與通知列都會同步顯示進度條。
+        </div>
+
+        <div class="reminder-row" style="margin-bottom:10px;">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#1e3528;">通知列即時顯示步數</div>
+            <div id="step-notif-status" style="font-size:12px;color:#617869;margin-top:2px;">開啟後可隨時下拉通知列查看步數</div>
+          </div>
+          <label class="switch-wrap">
+            <input id="settings-step-notif-toggle" type="checkbox" onchange="toggleStepNotification(this.checked)" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="reminder-row">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#1e3528;">每日步數目標</div>
+            <div id="settings-step-goal-label" style="font-size:12px;color:#617869;margin-top:2px;">目前未設定（僅顯示總步數）</div>
+          </div>
+          <button type="button" class="small-btn" onclick="openStepGoalModal()">設定目標</button>
+        </div>
+
+        <button class="secondary-btn" onclick="pinStepWidgetToHomeScreen()">📌 將 4×1 今日步數小工具新增至桌面</button>
+      </div>
+
+      <!-- Optional Time Reminder Card -->
+      <div class="form-card">
+        <div class="section-title" style="margin-top:0;">⏰ 溫柔時間提醒（選填）</div>
+        <div style="font-size:12px;color:#617869;margin-bottom:10px;">
+          不一定要設定；開啟後會在指定時間發送溫柔提醒，也可在下方為單一習慣個別設定提醒時間。
+        </div>
+        <div class="reminder-row">
+          <div>
+            <div style="font-size:14px;font-weight:800;color:#1e3528;">每日總提醒</div>
+            <div id="daily-rem-status" style="font-size:12px;color:#617869;margin-top:2px;">目前未開啟</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <input id="daily-rem-time" type="time" class="time-input" value="20:30" onchange="updateDailyReminderTime(this.value)" />
+            <label class="switch-wrap">
+              <input id="daily-rem-toggle" type="checkbox" onchange="toggleDailyReminder(this.checked)" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Habit Card -->
       <div class="form-card">
         <div class="section-title" style="margin-top:0;">新增習慣</div>
         <label class="field-label">習慣名稱</label>
         <input id="new-habit-name" class="text-input" placeholder="例如：午間冥想 5 分鐘" maxlength="20" />
+
+        <label class="field-label">每日提醒時間（選填，留空則不提醒）</label>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input id="new-habit-rem-time" type="time" class="text-input" style="flex:1;" />
+          <button type="button" class="small-btn" onclick="document.getElementById('new-habit-rem-time').value=''">不設定</button>
+        </div>
 
         <label class="field-label">選擇內建滿版插畫</label>
         <div id="art-picker" class="art-picker"></div>
@@ -263,10 +609,11 @@
         <button class="primary-btn" onclick="addHabit()">＋ 加入習慣</button>
       </div>
 
+      <!-- Manage Habits & Widget -->
       <div class="form-card">
         <div class="section-title" style="margin-top:0;">管理習慣與桌面小工具</div>
         <div id="settings-habit-list"></div>
-        <button class="secondary-btn" onclick="pinToHomeScreen()">📌 將 4×2 小工具新增至手機桌面</button>
+        <button class="secondary-btn" onclick="pinToHomeScreen()">📌 將 4×2 習慣小工具新增至手機桌面</button>
         <button class="secondary-btn" onclick="openPdfModal()">📄 自訂篩選並匯出 PDF 報表</button>
       </div>
     </section>
@@ -279,6 +626,36 @@
   <button class="nav-btn" onclick="switchTab('settings', this)"><span class="nav-icon">⚙️</span><span>設定</span></button>
 </nav>
 
+<!-- Modal: Step Goal Setting (Optional; 0 = clear goal) -->
+<div id="step-goal-modal" class="modal-backdrop">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:15px;">🎯 設定每日步數目標</strong>
+      <button class="small-btn" onclick="closeStepGoalModal()">關閉</button>
+    </div>
+    <div style="font-size:12px;color:#617869;margin-bottom:10px;">
+      設定目標後，今日卡片、桌面小工具與通知列都會顯示進度條；若不想有目標壓力，點「不設目標」即可只看總步數。
+    </div>
+    <label class="field-label">自訂目標步數（步）</label>
+    <input id="input-step-goal" type="number" inputmode="numeric" min="0" max="200000" step="100"
+      class="text-input" placeholder="例如：6000（留空或 0 則不設目標）" />
+
+    <div class="preset-chips">
+      <button type="button" class="preset-chip" onclick="fillStepGoalPreset(3000)">3,000 步</button>
+      <button type="button" class="preset-chip" onclick="fillStepGoalPreset(5000)">5,000 步</button>
+      <button type="button" class="preset-chip" onclick="fillStepGoalPreset(6000)">6,000 步</button>
+      <button type="button" class="preset-chip" onclick="fillStepGoalPreset(8000)">8,000 步</button>
+      <button type="button" class="preset-chip" onclick="fillStepGoalPreset(10000)">10,000 步</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+      <button type="button" class="secondary-btn" style="margin-top:0;" onclick="clearStepGoal()">不設目標（只看總步數）</button>
+      <button type="button" class="primary-btn" style="margin-top:0;" onclick="saveStepGoal()">儲存目標</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Change Cover Image for Existing Habit -->
 <div id="cover-modal" class="modal-backdrop">
   <div class="modal-card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -295,6 +672,36 @@
   </div>
 </div>
 
+<!-- Modal: Optional Per-Habit Time Reminder -->
+<div id="habit-rem-modal" class="modal-backdrop">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong id="habit-rem-modal-title" style="font-size:15px;">設定習慣提醒</strong>
+      <button class="small-btn" onclick="closeHabitRemModal()">關閉</button>
+    </div>
+    <div style="font-size:12px;color:#617869;margin-bottom:12px;">
+      此為選填功能，若不需要提醒可保持關閉或點擊「清除提醒」。
+    </div>
+    <div class="reminder-row">
+      <div>
+        <div style="font-size:14px;font-weight:800;">開啟此習慣提醒</div>
+        <div style="font-size:12px;color:#617869;">每天固定時間溫柔提醒</div>
+      </div>
+      <label class="switch-wrap">
+        <input id="modal-habit-rem-enabled" type="checkbox" />
+        <span class="switch-slider"></span>
+      </label>
+    </div>
+    <label class="field-label">提醒時間</label>
+    <input id="modal-habit-rem-time" type="time" class="text-input" value="09:00" />
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+      <button type="button" class="secondary-btn" style="margin-top:0;" onclick="clearHabitReminder()">清除提醒</button>
+      <button type="button" class="primary-btn" style="margin-top:0;" onclick="saveHabitReminder()">儲存設定</button>
+    </div>
+  </div>
+</div>
+
+<!-- PDF Report Modal -->
 <div id="pdf-modal">
   <div class="pdf-toolbar">
     <strong>慢漫・自訂 PDF 報表</strong>
@@ -316,6 +723,7 @@
 
     <div class="filter-group-title" style="margin-top:10px;"><span>2. 選擇要顯示的報表區塊</span></div>
     <div class="check-chips">
+      <label class="check-chip"><input type="checkbox" id="chk-sec-steps" checked onchange="renderPdfPreview()" /> 👟 每日步數統計紀錄</label>
       <label class="check-chip"><input type="checkbox" id="chk-sec-heatmap" checked onchange="renderPdfPreview()" /> 近 90 日熱力圖</label>
       <label class="check-chip"><input type="checkbox" id="chk-sec-logs" checked onchange="renderPdfPreview()" /> 每日打卡時間與備註明細</label>
     </div>
@@ -384,13 +792,27 @@ const ART_SVGS = {
   smooth: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><rect width='160' height='100' fill='#ddf2e4'/><circle cx='80' cy='50' r='30' fill='#f6fcf7'/><circle cx='80' cy='50' r='16' fill='none' stroke='#4c9867' stroke-width='6' stroke-dasharray='38 14'/><circle cx='80' cy='50' r='7' fill='#5ca874'/></svg>`)
 };
 
-let state = { habits: [], logs: [], savedImages: [], quoteIndex: 0 };
+const HISTORY_PAGE_SIZE = 8;
+
+let state = {
+  habits: [],
+  logs: [],
+  savedImages: [],
+  reminder: { enabled: false, time: "20:30" },
+  steps: { date: "", todaySteps: 0, goal: 0, notificationEnabled: true, dailyHistory: {} },
+  quoteIndex: 0
+};
+let nativeStepMeta = { hasPermission: true, hasSensor: true };
 let selectedArt = "sprout";
 let selectedCustomImg = "";
 let uploadTarget = "new";
 let editingCoverHabitId = null;
+let editingRemHabitId = null;
 let composingMap = {};
 let reportSelectedHabitIds = new Set();
+let historyPage = 1;
+let selectedHeatmapHabitId = null; // defaults to first habit
+let hmDropdownOpen = false;
 
 function getTodayStr() {
   const d = new Date();
@@ -401,6 +823,34 @@ function getNowTimeStr() {
   return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
 }
 function clamp10(str) { return Array.from(str || "").slice(0, 10).join(""); }
+function fmtNum(n) { return Number(n || 0).toLocaleString("en-US"); }
+
+function purgeDeletedHabitLogs() {
+  const validIds = new Set(state.habits.map(h => h.id));
+  const before = state.logs.length;
+  state.logs = state.logs.filter(l => validIds.has(l.habitId));
+  return state.logs.length !== before;
+}
+
+function normalizeStepsInJs() {
+  const today = getTodayStr();
+  if (!state.steps) {
+    state.steps = { date: today, todaySteps: 0, goal: 0, notificationEnabled: true, dailyHistory: { [today]: 0 } };
+  }
+  if (!state.steps.dailyHistory || typeof state.steps.dailyHistory !== "object") {
+    state.steps.dailyHistory = {};
+  }
+  if (state.steps.date && state.steps.date !== today) {
+    state.steps.dailyHistory[state.steps.date] = Math.max(0, Number(state.steps.todaySteps) || 0);
+    state.steps.date = today;
+    state.steps.todaySteps = 0;
+  }
+  if (!state.steps.date) state.steps.date = today;
+  state.steps.todaySteps = Math.max(0, Number(state.steps.todaySteps) || 0);
+  state.steps.goal = Math.max(0, Number(state.steps.goal) || 0);
+  if (typeof state.steps.notificationEnabled !== "boolean") state.steps.notificationEnabled = true;
+  state.steps.dailyHistory[today] = state.steps.todaySteps;
+}
 
 function loadState() {
   let raw = (window.AndroidBridge && window.AndroidBridge.loadState)
@@ -410,28 +860,86 @@ function loadState() {
   if (!state.habits || !state.habits.length) {
     state = {
       habits: [
-        { id: "h_water", name: "喝一杯溫開水", art: "water", customImg: "", memo: "" },
-        { id: "h_read", name: "睡前靜心閱讀", art: "reading", customImg: "", memo: "" },
-        { id: "h_exercise", name: "伸展散步 15 分鐘", art: "exercise", customImg: "", memo: "" }
+        { id: "h_water", name: "喝一杯溫開水", art: "water", customImg: "", memo: "", reminderEnabled: false, reminderTime: "" },
+        { id: "h_read", name: "睡前靜心閱讀", art: "reading", customImg: "", memo: "", reminderEnabled: false, reminderTime: "" },
+        { id: "h_exercise", name: "伸展散步 15 分鐘", art: "exercise", customImg: "", memo: "", reminderEnabled: false, reminderTime: "" }
       ],
       logs: [],
       savedImages: [],
+      reminder: { enabled: false, time: "20:30" },
+      steps: { date: getTodayStr(), todaySteps: 0, goal: 0, notificationEnabled: true, dailyHistory: {} },
       quoteIndex: 0
     };
   }
   if (!Array.isArray(state.savedImages)) state.savedImages = [];
+  if (!state.reminder) state.reminder = { enabled: false, time: "20:30" };
+  normalizeStepsInJs();
+
   state.habits.forEach(h => {
+    if (typeof h.reminderEnabled !== "boolean") h.reminderEnabled = false;
+    if (typeof h.reminderTime !== "string") h.reminderTime = "";
     if (h.customImg && !state.savedImages.some(img => img.dataUrl === h.customImg)) {
       state.savedImages.push({ id: "img_" + Date.now() + "_" + Math.random().toString(36).slice(2,6), dataUrl: h.customImg });
     }
   });
+
+  if (selectedHeatmapHabitId === null && state.habits.length > 0) {
+    selectedHeatmapHabitId = state.habits[0].id;
+  } else if (selectedHeatmapHabitId && selectedHeatmapHabitId !== "__NONE__" && !state.habits.some(h => h.id === selectedHeatmapHabitId)) {
+    selectedHeatmapHabitId = state.habits.length > 0 ? state.habits[0].id : "__NONE__";
+  }
+
+  if (window.AndroidBridge && window.AndroidBridge.getStepStatus) {
+    try {
+      const st = JSON.parse(window.AndroidBridge.getStepStatus());
+      applyNativeStepObject(st, false);
+    } catch (_e) {}
+  }
+
+  if (purgeDeletedHabitLogs()) {
+    saveState();
+  }
 }
 
 function saveState() {
+  purgeDeletedHabitLogs();
+  normalizeStepsInJs();
   const s = JSON.stringify(state);
   if (window.AndroidBridge && window.AndroidBridge.saveState) window.AndroidBridge.saveState(s);
   else localStorage.setItem("manman_v2_state", s);
 }
+
+function applyNativeStepObject(st, shouldRender) {
+  if (!st) return;
+  normalizeStepsInJs();
+  if (typeof st.todaySteps === "number") {
+    state.steps.todaySteps = Math.max(0, st.todaySteps);
+    state.steps.dailyHistory[getTodayStr()] = state.steps.todaySteps;
+  }
+  if (typeof st.goal === "number") {
+    state.steps.goal = Math.max(0, st.goal);
+  }
+  if (typeof st.notificationEnabled === "boolean") {
+    state.steps.notificationEnabled = st.notificationEnabled;
+  }
+  if (typeof st.hasPermission === "boolean") {
+    nativeStepMeta.hasPermission = st.hasPermission;
+  }
+  if (typeof st.hasSensor === "boolean") {
+    nativeStepMeta.hasSensor = st.hasSensor;
+  }
+  if (shouldRender) {
+    renderStepCard();
+    renderSettingsStepUi();
+  }
+}
+
+window.onNativeStepsUpdated = function(jsonStr) {
+  try {
+    const st = typeof jsonStr === "string" ? JSON.parse(jsonStr) : jsonStr;
+    applyNativeStepObject(st, true);
+  } catch (_e) {}
+};
 
 window.reloadFromNative = function() {
   loadState();
@@ -515,6 +1023,131 @@ function renderQuote() {
   document.getElementById("quote-text").textContent = QUOTES[(state.quoteIndex || 0) % QUOTES.length];
 }
 
+// Step Counter & Goal Functions
+function renderStepCard() {
+  normalizeStepsInJs();
+  const steps = state.steps.todaySteps;
+  const goal = state.steps.goal;
+  const notifOn = state.steps.notificationEnabled;
+  const hasGoal = goal > 0;
+  const pct = hasGoal ? Math.min(100, Math.round((steps / goal) * 100)) : 0;
+  const rawPct = hasGoal ? Math.round((steps / goal) * 100) : 0;
+
+  let progressHtml = "";
+  let goalBadgeHtml = "";
+  let subHint = "未設定每日目標（僅顯示總步數）· 已同步至桌面小工具";
+
+  if (hasGoal) {
+    goalBadgeHtml = `<span class="step-goal-badge">目標 ${fmtNum(goal)} 步 · ${rawPct}%</span>`;
+    progressHtml = `
+      <div class="step-progress-track">
+        <div class="step-progress-fill" style="width:${pct}%"></div>
+      </div>`;
+    subHint = rawPct >= 100
+      ? "🎉 今日步數目標已達成！桌面小工具已同步"
+      : `還差 ${fmtNum(Math.max(0, goal - steps))} 步達成目標 · 已同步桌面`;
+  }
+
+  const permBanner = (!nativeStepMeta.hasPermission && window.AndroidBridge)
+    ? `<div class="step-perm-banner">
+         <span>尚未開啟手機計步權限，開啟後即可自動記錄步數</span>
+         <button type="button" class="step-mini-btn" onclick="requestStepPerm()">立即開啟</button>
+       </div>`
+    : (!nativeStepMeta.hasSensor && window.AndroidBridge
+      ? `<div class="step-perm-banner"><span>此裝置未偵測到硬體計步感測器</span></div>`
+      : "");
+
+  document.getElementById("today-step-card").innerHTML = `
+    <div class="step-head">
+      <div class="step-title">👟 今日步數</div>
+      <button type="button" class="step-live-pill ${notifOn ? '' : 'off'}" onclick="toggleStepNotification(${!notifOn})">
+        ${notifOn ? '🔔 通知列顯示中' : '🔕 通知列已關閉'}
+      </button>
+    </div>
+
+    <div class="step-main-row">
+      <div class="step-number-wrap">
+        <span class="step-big-num">${fmtNum(steps)}</span>
+        <span class="step-unit">步</span>
+      </div>
+      ${goalBadgeHtml}
+    </div>
+
+    ${progressHtml}
+    ${permBanner}
+
+    <div class="step-footer-row">
+      <span class="step-sub-hint">${subHint}</span>
+      <div class="step-action-group">
+        <button type="button" class="step-mini-btn" onclick="openStepGoalModal()">
+          ${hasGoal ? '🎯 修改目標' : '🎯 設定目標'}
+        </button>
+      </div>
+    </div>`;
+}
+
+function requestStepPerm() {
+  if (window.AndroidBridge && window.AndroidBridge.requestStepPermissions) {
+    window.AndroidBridge.requestStepPermissions();
+  }
+}
+
+function openStepGoalModal() {
+  const curGoal = state.steps && state.steps.goal > 0 ? state.steps.goal : "";
+  document.getElementById("input-step-goal").value = curGoal;
+  document.getElementById("step-goal-modal").classList.add("open");
+}
+
+function closeStepGoalModal() {
+  document.getElementById("step-goal-modal").classList.remove("open");
+}
+
+function fillStepGoalPreset(val) {
+  document.getElementById("input-step-goal").value = val;
+}
+
+function saveStepGoal() {
+  const raw = parseInt(document.getElementById("input-step-goal").value, 10);
+  const newGoal = (!isNaN(raw) && raw > 0) ? Math.min(200000, raw) : 0;
+  state.steps.goal = newGoal;
+  if (window.AndroidBridge && window.AndroidBridge.setStepGoal) {
+    window.AndroidBridge.setStepGoal(newGoal);
+  }
+  saveState();
+  closeStepGoalModal();
+  renderStepCard();
+  renderSettingsStepUi();
+}
+
+function clearStepGoal() {
+  state.steps.goal = 0;
+  if (window.AndroidBridge && window.AndroidBridge.setStepGoal) {
+    window.AndroidBridge.setStepGoal(0);
+  }
+  saveState();
+  closeStepGoalModal();
+  renderStepCard();
+  renderSettingsStepUi();
+}
+
+function toggleStepNotification(enabled) {
+  state.steps.notificationEnabled = Boolean(enabled);
+  if (window.AndroidBridge && window.AndroidBridge.setStepNotificationEnabled) {
+    window.AndroidBridge.setStepNotificationEnabled(Boolean(enabled));
+  }
+  saveState();
+  renderStepCard();
+  renderSettingsStepUi();
+}
+
+function pinStepWidgetToHomeScreen() {
+  if (window.AndroidBridge && window.AndroidBridge.requestPinStepWidget) {
+    window.AndroidBridge.requestPinStepWidget();
+  } else {
+    alert("請在 Android 手機桌面長按空白處 → 小工具 → 新增「慢漫 4×1 今日步數」");
+  }
+}
+
 function updateMemo(habitId, value, isEnd) {
   const h = state.habits.find(x => x.id === habitId);
   if (!h) return;
@@ -547,16 +1180,19 @@ function checkIn(habitId, type) {
     type,
     memo: clamp10(h.memo || "")
   });
+  historyPage = 1;
   saveState();
   renderAll();
 }
 
 function renderToday() {
+  renderStepCard();
   const today = getTodayStr();
   document.getElementById("today-habits-list").innerHTML = state.habits.map(h => {
     const todayLogs = state.logs.filter(l => l.habitId === h.id && l.date === today);
     const memoVal = clamp10(h.memo || "");
     const memoLen = Array.from(memoVal).length;
+    const remTag = (h.reminderEnabled && h.reminderTime) ? ` · ⏰ ${escapeHtml(h.reminderTime)}` : "";
     const chips = todayLogs.map(l => {
       const icon = l.type === "standard" ? "✓" : "🌱";
       const mText = l.memo ? ` · ${escapeHtml(l.memo)}` : "";
@@ -569,7 +1205,7 @@ function renderToday() {
           <div class="art-thumb"><img src="${artSrc(h)}" alt="" /></div>
           <div class="habit-meta">
             <div class="habit-name">${escapeHtml(h.name)}</div>
-            <div class="habit-sub">今日已打卡 ${todayLogs.length} 次</div>
+            <div class="habit-sub">今日已打卡 ${todayLogs.length} 次${remTag}</div>
           </div>
         </div>
 
@@ -611,35 +1247,246 @@ function buildHeatmapHtml(habit, allowedTypes) {
   const total = state.logs.filter(l => l.habitId === habit.id && (!allowedTypes || allowedTypes.has(l.type))).length;
   return `
     <div class="heatmap-wrap">
-      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;">
         <span>${escapeHtml(habit.name)}</span>
-        <span style="color:#2f7a4d;">累計 ${total} 次</span>
+        <span style="color:#2f7a4d;">近 90 日累計 ${total} 次</span>
       </div>
       <div class="heatmap-grid">${cells.join("")}</div>
+      <div class="hm-legend">
+        <span>少</span>
+        <span class="hm-legend-box" style="background:#edf2ec;"></span>
+        <span class="hm-legend-box" style="background:#b8dfbd;"></span>
+        <span class="hm-legend-box" style="background:#6fb97d;"></span>
+        <span class="hm-legend-box" style="background:#2f7a4d;"></span>
+        <span>多</span>
+      </div>
     </div>`;
 }
 
-function renderHistory() {
-  document.getElementById("history-heatmaps").innerHTML = state.habits.map(h => buildHeatmapHtml(h, null)).join("");
-  const nameMap = {};
-  state.habits.forEach(h => nameMap[h.id] = h.name);
-  const sorted = [...state.logs].reverse().slice(0, 60);
-  const el = document.getElementById("history-log-list");
-  if (!sorted.length) {
-    el.innerHTML = `<div class="log-item" style="color:#788f80;">尚無打卡紀錄，回到「今日」試試第一次打卡吧！</div>`;
+function toggleHmDropdown(e) {
+  if (e) e.stopPropagation();
+  hmDropdownOpen = !hmDropdownOpen;
+  renderHistoryHeatmapArea();
+}
+
+function selectHeatmapHabit(habitId) {
+  selectedHeatmapHabitId = habitId;
+  hmDropdownOpen = false;
+  renderHistoryHeatmapArea();
+}
+
+document.addEventListener("click", function() {
+  if (hmDropdownOpen) {
+    hmDropdownOpen = false;
+    renderHistoryHeatmapArea();
+  }
+});
+
+function renderHistoryHeatmapArea() {
+  const selectorWrap = document.getElementById("history-heatmap-selector");
+  const heatmapWrap = document.getElementById("history-heatmaps");
+
+  if (!state.habits.length) {
+    selectorWrap.innerHTML = "";
+    heatmapWrap.innerHTML = `<div class="heatmap-wrap" style="color:#788f80;font-size:13px;">尚未建立任何習慣</div>`;
     return;
   }
-  el.innerHTML = sorted.map(l => `
+
+  // Default to first habit if unset or invalid
+  if (selectedHeatmapHabitId === null || (selectedHeatmapHabitId !== "__NONE__" && !state.habits.some(h => h.id === selectedHeatmapHabitId))) {
+    selectedHeatmapHabitId = state.habits[0].id;
+  }
+
+  const countMap = {};
+  state.habits.forEach(h => countMap[h.id] = 0);
+  state.logs.forEach(l => {
+    if (countMap[l.habitId] !== undefined) countMap[l.habitId]++;
+  });
+
+  const selectedHabit = state.habits.find(h => h.id === selectedHeatmapHabitId);
+  const triggerLeftHtml = selectedHabit
+    ? `<img class="hm-trigger-thumb" src="${artSrc(selectedHabit)}" alt="" />
+       <span class="hm-trigger-text">${escapeHtml(selectedHabit.name)}</span>`
+    : `<span class="hm-trigger-placeholder-icon">🙈</span>
+       <span class="hm-trigger-text" style="color:#617869;">已收合熱力圖（點擊展開選擇習慣）</span>`;
+
+  const triggerCountHtml = selectedHabit
+    ? `<span class="hm-count-pill">累計 ${countMap[selectedHabit.id] || 0} 次</span>`
+    : "";
+
+  const optionsHtml = state.habits.map(h => {
+    const isSel = h.id === selectedHeatmapHabitId;
+    return `
+      <div class="hm-option ${isSel ? 'active' : ''}" onclick="event.stopPropagation();selectHeatmapHabit('${h.id}')">
+        <div class="hm-option-left">
+          <img class="hm-trigger-thumb" src="${artSrc(h)}" alt="" />
+          <span class="hm-option-title">${escapeHtml(h.name)}</span>
+        </div>
+        <div class="hm-option-meta">
+          <span>${countMap[h.id] || 0} 次</span>
+          ${isSel ? '<span class="hm-option-check">✓</span>' : ''}
+        </div>
+      </div>`;
+  }).join("");
+
+  const isHiddenSelected = selectedHeatmapHabitId === "__NONE__";
+
+  selectorWrap.innerHTML = `
+    <div class="hm-dropdown ${hmDropdownOpen ? 'open' : ''}">
+      <button type="button" class="hm-select-trigger" onclick="toggleHmDropdown(event)">
+        <div class="hm-trigger-left">${triggerLeftHtml}</div>
+        <div class="hm-trigger-right">
+          ${triggerCountHtml}
+          <span class="hm-chevron">▾</span>
+        </div>
+      </button>
+      <div class="hm-select-menu">
+        ${optionsHtml}
+        <div class="hm-option-divider"></div>
+        <div class="hm-option ${isHiddenSelected ? 'active' : ''}" onclick="event.stopPropagation();selectHeatmapHabit('__NONE__')">
+          <div class="hm-option-left">
+            <span class="hm-trigger-placeholder-icon">🙈</span>
+            <span class="hm-option-title" style="color:#617869;">暫時收合熱力圖</span>
+          </div>
+          <div class="hm-option-meta">
+            ${isHiddenSelected ? '<span class="hm-option-check">✓</span>' : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  heatmapWrap.innerHTML = selectedHabit ? buildHeatmapHtml(selectedHabit, null) : "";
+}
+
+function goHistoryPage(newPage) {
+  historyPage = newPage;
+  renderHistory();
+}
+
+function renderHistory() {
+  purgeDeletedHabitLogs();
+  renderHistoryHeatmapArea();
+
+  const nameMap = {};
+  state.habits.forEach(h => nameMap[h.id] = h.name);
+
+  const validLogs = [...state.logs].filter(l => Boolean(nameMap[l.habitId])).reverse();
+  const listEl = document.getElementById("history-log-list");
+  const pagEl = document.getElementById("history-pagination");
+
+  if (!validLogs.length) {
+    listEl.innerHTML = `<div class="log-item" style="color:#788f80;">尚無打卡紀錄，回到「今日」試試第一次打卡吧！</div>`;
+    pagEl.innerHTML = "";
+    return;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(validLogs.length / HISTORY_PAGE_SIZE));
+  if (historyPage > totalPages) historyPage = totalPages;
+  if (historyPage < 1) historyPage = 1;
+
+  const startIdx = (historyPage - 1) * HISTORY_PAGE_SIZE;
+  const pageItems = validLogs.slice(startIdx, startIdx + HISTORY_PAGE_SIZE);
+
+  listEl.innerHTML = pageItems.map(l => `
     <div class="log-item">
       <div>
-        <div style="font-weight:700;font-size:14px;">${escapeHtml(nameMap[l.habitId] || "已刪除習慣")}</div>
+        <div style="font-weight:700;font-size:14px;">${escapeHtml(nameMap[l.habitId])}</div>
         <div style="font-size:12px;color:#617869;margin-top:2px;">${l.date} ${l.time} ${l.memo ? `· 備註：${escapeHtml(l.memo)}` : ''}</div>
       </div>
       <span class="log-chip ${l.type === 'micro' ? 'micro' : ''}">${l.type === 'standard' ? '✓ 標準' : '🌱 微完成'}</span>
     </div>`).join("");
+
+  pagEl.innerHTML = `
+    <div class="pagination-bar">
+      <button class="page-btn" ${historyPage <= 1 ? "disabled" : ""} onclick="goHistoryPage(${historyPage - 1})">‹ 上一頁</button>
+      <span class="page-info">第 ${historyPage} / ${totalPages} 頁（共 ${validLogs.length} 筆）</span>
+      <button class="page-btn" ${historyPage >= totalPages ? "disabled" : ""} onclick="goHistoryPage(${historyPage + 1})">下一頁 ›</button>
+    </div>`;
+}
+
+// Optional Reminder Handlers
+function toggleDailyReminder(enabled) {
+  state.reminder.enabled = enabled;
+  if (!state.reminder.time) state.reminder.time = "20:30";
+  if (enabled && window.AndroidBridge && window.AndroidBridge.requestNotificationPermission) {
+    window.AndroidBridge.requestNotificationPermission();
+  }
+  saveState();
+  renderSettings();
+}
+
+function updateDailyReminderTime(val) {
+  if (!val) return;
+  state.reminder.time = val;
+  saveState();
+  renderSettings();
+}
+
+function openHabitRemModal(habitId) {
+  const h = state.habits.find(x => x.id === habitId);
+  if (!h) return;
+  editingRemHabitId = habitId;
+  document.getElementById("habit-rem-modal-title").textContent = `⏰「${h.name}」提醒設定`;
+  document.getElementById("modal-habit-rem-enabled").checked = Boolean(h.reminderEnabled);
+  document.getElementById("modal-habit-rem-time").value = h.reminderTime || "09:00";
+  document.getElementById("habit-rem-modal").classList.add("open");
+}
+
+function closeHabitRemModal() {
+  editingRemHabitId = null;
+  document.getElementById("habit-rem-modal").classList.remove("open");
+}
+
+function saveHabitReminder() {
+  const h = state.habits.find(x => x.id === editingRemHabitId);
+  if (!h) return;
+  const enabled = document.getElementById("modal-habit-rem-enabled").checked;
+  const timeVal = document.getElementById("modal-habit-rem-time").value || "09:00";
+  h.reminderEnabled = enabled;
+  h.reminderTime = enabled ? timeVal : "";
+  if (enabled && window.AndroidBridge && window.AndroidBridge.requestNotificationPermission) {
+    window.AndroidBridge.requestNotificationPermission();
+  }
+  saveState();
+  closeHabitRemModal();
+  renderAll();
+}
+
+function clearHabitReminder() {
+  const h = state.habits.find(x => x.id === editingRemHabitId);
+  if (!h) return;
+  h.reminderEnabled = false;
+  h.reminderTime = "";
+  saveState();
+  closeHabitRemModal();
+  renderAll();
+}
+
+function renderSettingsStepUi() {
+  normalizeStepsInJs();
+  const notifOn = Boolean(state.steps.notificationEnabled);
+  const goal = state.steps.goal;
+  document.getElementById("settings-step-notif-toggle").checked = notifOn;
+  document.getElementById("step-notif-status").textContent = notifOn
+    ? "已開啟 · 通知列與桌面小工具即時同步"
+    : "已關閉（僅在開啟 App 與桌面小工具更新）";
+  document.getElementById("settings-step-goal-label").textContent = goal > 0
+    ? `目前目標：每日 ${fmtNum(goal)} 步（顯示進度條）`
+    : "目前未設定（僅顯示總步數）";
 }
 
 function renderSettings() {
+  renderSettingsStepUi();
+
+  // Daily reminder UI
+  const remEnabled = Boolean(state.reminder && state.reminder.enabled);
+  const remTime = (state.reminder && state.reminder.time) || "20:30";
+  document.getElementById("daily-rem-toggle").checked = remEnabled;
+  document.getElementById("daily-rem-time").value = remTime;
+  document.getElementById("daily-rem-status").textContent = remEnabled
+    ? `已開啟 · 每天 ${remTime} 溫柔提醒`
+    : "目前未開啟（選填）";
+
   document.getElementById("art-picker").innerHTML = ARTS.map(a => `
     <div class="art-opt ${!selectedCustomImg && selectedArt === a.key ? 'selected' : ''}" onclick="selectNewBuiltInArt('${a.key}')">
       <img src="${ART_SVGS[a.key]}" alt="${a.label}" />
@@ -668,17 +1515,22 @@ function renderSettings() {
     prevBox.style.display = "none";
   }
 
-  document.getElementById("settings-habit-list").innerHTML = state.habits.map(h => `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef4ee;gap:8px;">
-      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-        <img src="${artSrc(h)}" style="width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
-        <span style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.name)}</span>
-      </div>
-      <div style="display:flex;gap:6px;flex-shrink:0;">
-        <button class="small-btn" onclick="openCoverModal('${h.id}')">換底圖</button>
-        <button class="del-btn" onclick="deleteHabit('${h.id}')">刪除</button>
-      </div>
-    </div>`).join("");
+  document.getElementById("settings-habit-list").innerHTML = state.habits.map(h => {
+    const hasRem = h.reminderEnabled && h.reminderTime;
+    const remLabel = hasRem ? `⏰ ${escapeHtml(h.reminderTime)}` : "⏰ 提醒";
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef4ee;gap:6px;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <img src="${artSrc(h)}" style="width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
+          <span style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.name)}</span>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button class="rem-badge-btn ${hasRem ? 'active' : ''}" onclick="openHabitRemModal('${h.id}')">${remLabel}</button>
+          <button class="small-btn" onclick="openCoverModal('${h.id}')">換底圖</button>
+          <button class="del-btn" onclick="deleteHabit('${h.id}')">刪除</button>
+        </div>
+      </div>`;
+  }).join("");
 }
 
 function selectNewBuiltInArt(k) {
@@ -715,15 +1567,29 @@ function addHabit() {
   const input = document.getElementById("new-habit-name");
   const name = (input.value || "").trim();
   if (!name) return alert("請先輸入習慣名稱");
-  state.habits.push({
+  const remInput = document.getElementById("new-habit-rem-time");
+  const remTime = (remInput && remInput.value) ? remInput.value.trim() : "";
+
+  const newHabit = {
     id: "h_" + Date.now(),
     name,
     art: selectedArt,
     customImg: selectedCustomImg || "",
-    memo: ""
-  });
+    memo: "",
+    reminderEnabled: Boolean(remTime),
+    reminderTime: remTime
+  };
+  state.habits.push(newHabit);
+  if (!selectedHeatmapHabitId || selectedHeatmapHabitId === "__NONE__") {
+    selectedHeatmapHabitId = state.habits[0].id;
+  }
   input.value = "";
+  if (remInput) remInput.value = "";
   selectedCustomImg = "";
+
+  if (remTime && window.AndroidBridge && window.AndroidBridge.requestNotificationPermission) {
+    window.AndroidBridge.requestNotificationPermission();
+  }
   saveState();
   renderAll();
   alert("已新增習慣！");
@@ -731,6 +1597,10 @@ function addHabit() {
 
 function deleteHabit(id) {
   state.habits = state.habits.filter(h => h.id !== id);
+  state.logs = state.logs.filter(l => l.habitId !== id);
+  if (selectedHeatmapHabitId === id) {
+    selectedHeatmapHabitId = state.habits.length > 0 ? state.habits[0].id : "__NONE__";
+  }
   saveState();
   renderAll();
 }
@@ -797,6 +1667,8 @@ function pinToHomeScreen() {
 }
 
 function openPdfModal() {
+  purgeDeletedHabitLogs();
+  normalizeStepsInJs();
   reportSelectedHabitIds = new Set(state.habits.map(h => h.id));
   renderPdfHabitCheckboxes();
   renderPdfPreview();
@@ -830,6 +1702,7 @@ function toggleAllReportHabits(selectAll) {
 }
 
 function renderPdfPreview() {
+  const includeSteps = document.getElementById("chk-sec-steps").checked;
   const includeHeatmap = document.getElementById("chk-sec-heatmap").checked;
   const includeLogs = document.getElementById("chk-sec-logs").checked;
   const includeStd = document.getElementById("chk-type-std").checked;
@@ -843,30 +1716,49 @@ function renderPdfPreview() {
   const nameMap = {};
   state.habits.forEach(h => nameMap[h.id] = h.name);
 
-  if (!chosenHabits.length || (!includeHeatmap && !includeLogs) || allowedTypes.size === 0) {
+  if (!includeSteps && (!chosenHabits.length || (!includeHeatmap && !includeLogs) || allowedTypes.size === 0)) {
     document.getElementById("pdf-content").innerHTML = `
       <div style="padding:24px;text-align:center;color:#788f80;border:1px dashed #dce7dc;border-radius:14px;">
-        請在上方至少勾選一個習慣、一個報表區塊與一種打卡類型。
+        請在上方至少勾選一個報表區塊或習慣項目。
       </div>`;
     return;
   }
 
   let html = `<p style="font-size:12px;color:#617869;margin-top:0;">產出日期：${getTodayStr()} ${getNowTimeStr()} · 已選 ${chosenHabits.length} 項習慣</p>`;
 
-  if (includeHeatmap) {
-    html += `<h3 style="margin:8px 0;">近 90 日習慣熱力圖</h3>` +
+  if (includeSteps) {
+    normalizeStepsInJs();
+    const historyObj = state.steps.dailyHistory || {};
+    const dates = Object.keys(historyObj).sort().reverse().slice(0, 30);
+    const goal = state.steps.goal || 0;
+    const stepRows = dates.map(d => {
+      const cnt = Number(historyObj[d]) || 0;
+      const goalCol = goal > 0 ? `${fmtNum(goal)} 步（${Math.round((cnt / goal) * 100)}%）` : "未設定目標";
+      return `<tr><td>${d}</td><td>${fmtNum(cnt)} 步</td><td>${goalCol}</td></tr>`;
+    }).join("") || `<tr><td colspan="3" style="text-align:center;color:#777;">尚無步數紀錄</td></tr>`;
+
+    html += `
+      <h3 style="margin:8px 0 6px;">👟 每日步數統計紀錄</h3>
+      <table class="report-table">
+        <thead><tr><th>日期</th><th>當日總步數</th><th>每日目標與達成率</th></tr></thead>
+        <tbody>${stepRows}</tbody>
+      </table>`;
+  }
+
+  if (includeHeatmap && chosenHabits.length && allowedTypes.size > 0) {
+    html += `<h3 style="margin:14px 0 8px;">近 90 日習慣熱力圖</h3>` +
       chosenHabits.map(h => buildHeatmapHtml(h, allowedTypes)).join("");
   }
 
-  if (includeLogs) {
+  if (includeLogs && chosenHabits.length && allowedTypes.size > 0) {
     const filteredLogs = [...state.logs].reverse().filter(l =>
-      reportSelectedHabitIds.has(l.habitId) && allowedTypes.has(l.type)
+      Boolean(nameMap[l.habitId]) && reportSelectedHabitIds.has(l.habitId) && allowedTypes.has(l.type)
     );
     const rows = filteredLogs.map(l => `
       <tr>
         <td>${l.date}</td>
         <td>${l.time}</td>
-        <td>${escapeHtml(nameMap[l.habitId] || "")}</td>
+        <td>${escapeHtml(nameMap[l.habitId])}</td>
         <td>${l.type === "standard" ? "✓ 標準完成" : "🌱 微完成"}</td>
         <td>${escapeHtml(l.memo || "—")}</td>
       </tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#777;">符合篩選條件的打卡明細為 0 筆</td></tr>`;
@@ -892,6 +1784,7 @@ function switchTab(tab, btn) {
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
   document.getElementById("tab-" + tab).classList.add("active");
   btn.classList.add("active");
+  hmDropdownOpen = false;
   renderAll();
 }
 
