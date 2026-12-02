@@ -12,29 +12,48 @@ object HabitStore {
     private const val KEY_STATE_JSON = "state_json"
     private const val KEY_WIDGET_PREFIX = "widget_habit_"
 
+    fun clamp10(text: String?): String {
+        if (text.isNullOrEmpty()) return ""
+        val sb = StringBuilder()
+        var count = 0
+        var i = 0
+        while (i < text.length && count < 10) {
+            val cp = text.codePointAt(i)
+            sb.appendCodePoint(cp)
+            i += Character.charCount(cp)
+            count++
+        }
+        return sb.toString()
+    }
+
+    fun countCodePoints(text: String?): Int {
+        if (text.isNullOrEmpty()) return 0
+        return text.codePointCount(0, text.length)
+    }
+
     fun defaultStateJson(): String {
         val root = JSONObject()
         val habits = JSONArray()
 
-        fun addHabit(id: String, name: String, art: String, pinned: Boolean, memo: String) {
+        fun addHabit(id: String, name: String, art: String, memo: String) {
             val h = JSONObject()
             h.put("id", id)
             h.put("name", name)
             h.put("art", art)
             h.put("customImg", "")
-            h.put("pinned", pinned)
             h.put("memo", memo)
             habits.put(h)
         }
 
-        addHabit("h_water", "喝一杯溫開水", "water", true, "")
-        addHabit("h_read", "睡前靜心閱讀", "reading", true, "")
-        addHabit("h_exercise", "伸展散步 15 分鐘", "exercise", false, "")
-        addHabit("h_write", "寫三句感恩日記", "writing", false, "")
-        addHabit("h_smooth", "晨間順暢深呼吸", "smooth", false, "")
+        addHabit("h_water", "喝一杯溫開水", "water", "")
+        addHabit("h_read", "睡前靜心閱讀", "reading", "")
+        addHabit("h_exercise", "伸展散步 15 分鐘", "exercise", "")
+        addHabit("h_write", "寫三句感恩日記", "writing", "")
+        addHabit("h_smooth", "晨間順暢深呼吸", "smooth", "")
 
         root.put("habits", habits)
         root.put("logs", JSONArray())
+        root.put("savedImages", JSONArray())
         root.put("quoteIndex", 0)
         return root.toString()
     }
@@ -66,7 +85,74 @@ object HabitStore {
         prefs.edit().remove(KEY_WIDGET_PREFIX + appWidgetId).apply()
     }
 
-    fun recordCheckInFromWidget(context: Context, habitId: String, type: String): Boolean {
+    fun getHabitNameAndMemo(context: Context, habitId: String): Pair<String, String> {
+        return try {
+            val root = JSONObject(getStateJson(context))
+            val habits = root.optJSONArray("habits") ?: JSONArray()
+            for (i in 0 until habits.length()) {
+                val h = habits.getJSONObject(i)
+                if (h.optString("id") == habitId) {
+                    return Pair(h.optString("name", "慢漫習慣"), clamp10(h.optString("memo", "")))
+                }
+            }
+            Pair("慢漫習慣", "")
+        } catch (e: Exception) {
+            Pair("慢漫習慣", "")
+        }
+    }
+
+    fun updateHabitDraftMemo(context: Context, habitId: String, newMemo: String): Boolean {
+        return try {
+            val root = JSONObject(getStateJson(context))
+            val habits = root.optJSONArray("habits") ?: JSONArray()
+            val clean = clamp10(newMemo.trim())
+            for (i in 0 until habits.length()) {
+                val h = habits.getJSONObject(i)
+                if (h.optString("id") == habitId) {
+                    h.put("memo", clean)
+                    saveStateJson(context, root.toString())
+                    return true
+                }
+            }
+            false
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun getQuickMemoChips(context: Context, habitId: String): List<String> {
+        val result = LinkedHashSet<String>()
+        try {
+            val root = JSONObject(getStateJson(context))
+            val logs = root.optJSONArray("logs") ?: JSONArray()
+            // 1. Prioritize recent memos from this specific habit
+            for (i in logs.length() - 1 downTo 0) {
+                val l = logs.getJSONObject(i)
+                if (l.optString("habitId") == habitId) {
+                    val m = clamp10(l.optString("memo", "").trim())
+                    if (m.isNotEmpty()) result.add(m)
+                }
+                if (result.size >= 4) break
+            }
+            // 2. Add recent memos from other habits
+            for (i in logs.length() - 1 downTo 0) {
+                if (result.size >= 6) break
+                val l = logs.getJSONObject(i)
+                val m = clamp10(l.optString("memo", "").trim())
+                if (m.isNotEmpty()) result.add(m)
+            }
+        } catch (_: Exception) {}
+
+        // 3. Fill remaining slots with gentle everyday quick-select chips
+        val defaults = listOf("剛起床", "精神不錯", "微累慢走", "睡前放鬆", "喝完一杯", "順暢舒心")
+        for (d in defaults) {
+            if (result.size >= 6) break
+            result.add(d)
+        }
+        return result.take(6)
+    }
+
+    fun recordCheckInFromWidget(context: Context, habitId: String, type: String, overrideMemo: String? = null): Boolean {
         return try {
             val root = JSONObject(getStateJson(context))
             val habits = root.optJSONArray("habits") ?: JSONArray()
@@ -76,7 +162,12 @@ object HabitStore {
             for (i in 0 until habits.length()) {
                 val h = habits.getJSONObject(i)
                 if (h.optString("id") == habitId) {
-                    memo = h.optString("memo", "").take(10)
+                    if (overrideMemo != null) {
+                        memo = clamp10(overrideMemo.trim())
+                        h.put("memo", memo)
+                    } else {
+                        memo = clamp10(h.optString("memo", ""))
+                    }
                     break
                 }
             }

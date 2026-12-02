@@ -28,6 +28,16 @@
             </intent-filter>
         </activity>
 
+        <!-- Transparent Desktop Floating Memo Dialog (does not open MainActivity) -->
+        <activity
+            android:name=".WidgetMemoActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:launchMode="singleInstance"
+            android:theme="@style/Theme.ManMan.TransparentDialog"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+
         <receiver
             android:name=".HabitWidgetProvider"
             android:exported="true"

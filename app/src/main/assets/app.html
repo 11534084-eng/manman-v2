@@ -6,20 +6,31 @@
 <title>慢漫</title>
 <style>
   :root {
-    --bg: #f4f7f2; --card: #ffffff; --ink: #1e3528; --muted: #617869;
-    --forest: #2f7a4d; --sage: #589e68; --soft: #e7f1e6; --line: #dce7dc; --warn: #c75a4b;
+    --bg: #f4f7f2;
+    --card: #ffffff;
+    --ink: #1e3528;
+    --muted: #617869;
+    --forest: #2f7a4d;
+    --sage: #589e68;
+    --soft: #e7f1e6;
+    --line: #dce7dc;
+    --warn: #c75a4b;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", sans-serif;
   }
   body { padding-bottom: 84px; }
+
   .topbar {
     position: sticky; top: 0; z-index: 20;
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 16px 10px;
-    background: rgba(244, 247, 242, 0.94); backdrop-filter: blur(8px);
+    background: rgba(244, 247, 242, 0.94);
+    backdrop-filter: blur(8px);
     border-bottom: 1px solid rgba(220,231,220,0.7);
   }
   .brand { display: flex; align-items: center; gap: 10px; }
@@ -28,7 +39,9 @@
     border: 1px solid var(--line); background: #fff; color: var(--forest);
     border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
+
   .container { max-width: 560px; margin: 0 auto; padding: 12px 14px; }
+
   .quote-card {
     background: linear-gradient(135deg, #ffffff 0%, #edf6ec 100%);
     border: 1px solid var(--line); border-radius: 18px; padding: 14px 15px;
@@ -41,24 +54,24 @@
     border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
   }
   .quote-text { font-size: 14px; line-height: 1.55; color: #284233; margin: 0; }
+
   .habit-card {
     background: var(--card); border: 1px solid var(--line); border-radius: 20px;
     padding: 13px; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(30,53,40,0.04);
   }
   .card-row1 { display: flex; align-items: center; gap: 11px; }
   .art-thumb {
-    width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0;
+    width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0;
     overflow: hidden; background: var(--soft); border: 1px solid var(--line);
   }
   .art-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .habit-meta { flex: 1; min-width: 0; }
-  .habit-name { font-size: 16px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .habit-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .pin-btn {
-    flex-shrink: 0; border: 1px solid var(--line); background: #fff; color: var(--muted);
-    border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+  .habit-name {
+    font-size: 16px; font-weight: 800; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .pin-btn.pinned { background: #ebf6ed; border-color: #9ecda8; color: var(--forest); }
+  .habit-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
   .memo-bar {
     margin-top: 10px; display: flex; align-items: center; gap: 6px;
     background: #f6faf5; border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px 5px 12px;
@@ -72,6 +85,7 @@
     border: none; background: #e3ece4; color: #546c5e; width: 20px; height: 20px;
     border-radius: 50%; font-size: 11px; line-height: 20px; text-align: center; padding: 0; cursor: pointer; flex-shrink: 0;
   }
+
   .action-row { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .btn-std, .btn-micro {
     border: none; border-radius: 13px; padding: 11px 8px; font-size: 14px; font-weight: 800; color: #fff; cursor: pointer;
@@ -79,11 +93,14 @@
   .btn-std { background: var(--forest); }
   .btn-micro { background: var(--sage); }
   .btn-std:active, .btn-micro:active { opacity: 0.85; transform: scale(0.98); }
+
   .today-logs { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 6px; }
   .log-chip { font-size: 11px; padding: 4px 9px; border-radius: 999px; background: #eef6ee; color: #265439; font-weight: 600; }
   .log-chip.micro { background: #f3f9ee; color: #43764d; }
+
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
+
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
     background: #fff; border-top: 1px solid var(--line);
@@ -95,6 +112,7 @@
   }
   .nav-btn.active { color: var(--forest); }
   .nav-icon { font-size: 18px; }
+
   .section-title { font-size: 15px; font-weight: 800; margin: 12px 0 8px; color: var(--ink); }
   .heatmap-wrap { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 12px; }
   .heatmap-grid { display: grid; grid-template-columns: repeat(15, 1fr); gap: 3px; margin-top: 8px; }
@@ -102,34 +120,87 @@
   .hm-cell.l1 { background: #b8dfbd; }
   .hm-cell.l2 { background: #6fb97d; }
   .hm-cell.l3 { background: #2f7a4d; }
+
   .log-item {
     background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px;
     margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
+
   .form-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
-  .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 8px 0 5px; }
+  .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
   .text-input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; outline: none; }
+
   .art-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
-  .art-opt { border: 2px solid transparent; border-radius: 12px; overflow: hidden; background: var(--soft); cursor: pointer; text-align: center; padding-bottom: 4px; }
-  .art-opt.selected { border-color: var(--forest); }
-  .art-opt img { width: 100%; height: 48px; object-fit: cover; display: block; }
+  .art-opt {
+    position: relative; border: 2px solid transparent; border-radius: 12px; overflow: hidden;
+    background: var(--soft); cursor: pointer; text-align: center; padding-bottom: 4px;
+  }
+  .art-opt.selected { border-color: var(--forest); box-shadow: 0 0 0 2px rgba(47,122,77,0.18); }
+  .art-opt img { width: 100%; height: 50px; object-fit: cover; display: block; }
   .art-opt span { font-size: 11px; font-weight: 700; color: var(--ink); }
+  .saved-del {
+    position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%;
+    border: none; background: rgba(0,0,0,0.58); color: #fff; font-size: 10px; line-height: 18px;
+    padding: 0; cursor: pointer;
+  }
+
+  .upload-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; margin-top: 8px; border: 1.5px dashed #8cb896; border-radius: 12px;
+    padding: 10px; background: #f5faf5; color: var(--forest); font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .preview-box {
+    margin-top: 8px; display: flex; align-items: center; gap: 10px;
+    background: #eef6ee; border: 1px solid #b8d8be; border-radius: 12px; padding: 8px 10px;
+  }
+  .preview-box img { width: 56px; height: 42px; border-radius: 8px; object-fit: cover; }
+
   .primary-btn { width: 100%; margin-top: 12px; border: none; border-radius: 14px; padding: 12px; background: var(--forest); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; }
   .secondary-btn { width: 100%; margin-top: 8px; border: 1px solid var(--forest); border-radius: 14px; padding: 11px; background: #fff; color: var(--forest); font-size: 13px; font-weight: 800; cursor: pointer; }
-  .del-btn { border: none; background: #fdecea; color: var(--warn); border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .small-btn { border: 1px solid var(--line); background: #f6faf5; color: var(--forest); border-radius: 10px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .del-btn { border: none; background: #fdecea; color: var(--warn); border-radius: 10px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 45;
+    background: rgba(20, 36, 26, 0.48); align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #fff; border-radius: 20px; width: 100%; max-width: 440px; max-height: 85vh;
+    overflow-y: auto; padding: 16px;
+  }
+
   #pdf-modal { display: none; position: fixed; inset: 0; z-index: 50; background: #fff; overflow-y: auto; padding: 16px; }
   #pdf-modal.open { display: block; }
-  .pdf-toolbar { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .pdf-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px;
+  }
+  .pdf-filter-box {
+    background: #f5f9f4; border: 1px solid var(--line); border-radius: 16px;
+    padding: 12px; margin-bottom: 14px;
+  }
+  .filter-group-title { font-size: 12px; font-weight: 800; color: var(--forest); margin: 6px 0; display: flex; justify-content: space-between; align-items: center; }
+  .check-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .check-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 5px 10px; font-size: 12px; font-weight: 700; color: var(--ink); cursor: pointer;
+  }
+  .check-chip input { accent-color: var(--forest); margin: 0; }
+
   table.report-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
   table.report-table th, table.report-table td { border: 1px solid #d7e2d7; padding: 6px 8px; text-align: left; }
   table.report-table th { background: #eef6ee; color: var(--ink); }
+
   @media print {
-    .topbar, .bottom-nav, #main-app, .pdf-toolbar { display: none !important; }
+    .topbar, .bottom-nav, #main-app, .pdf-toolbar, .pdf-filter-box, .modal-backdrop { display: none !important; }
     #pdf-modal { display: block !important; position: static; padding: 0; }
   }
 </style>
 </head>
 <body>
+
 <div id="main-app">
   <header class="topbar">
     <div class="brand">
@@ -171,10 +242,24 @@
         <div class="section-title" style="margin-top:0;">新增習慣</div>
         <label class="field-label">習慣名稱</label>
         <input id="new-habit-name" class="text-input" placeholder="例如：午間冥想 5 分鐘" maxlength="20" />
+
         <label class="field-label">選擇內建滿版插畫</label>
         <div id="art-picker" class="art-picker"></div>
-        <label class="field-label">或上傳相簿照片（將滿版顯示於 4×2 桌面小工具）</label>
-        <input id="new-habit-photo" type="file" accept="image/*" style="font-size:12px;" />
+
+        <label class="field-label">或選用已儲存的相簿圖片（上傳後會永久保存在 App 內供下次重複使用）</label>
+        <div id="saved-gallery-picker" class="art-picker"></div>
+
+        <button type="button" class="upload-btn" onclick="triggerGalleryUpload('new')">
+          📷 從手機相簿上傳新照片（自動存入圖片庫）
+        </button>
+        <input id="browser-file-input" type="file" accept="image/*" style="display:none;" />
+
+        <div id="new-photo-preview" class="preview-box" style="display:none;">
+          <img id="new-photo-preview-img" src="" alt="預覽" />
+          <div style="flex:1;font-size:12px;color:#265439;font-weight:700;">已選用自訂相簿圖片（將滿版顯示於 4×2 小工具）</div>
+          <button type="button" class="small-btn" onclick="clearNewCustomPhoto()">改用插畫</button>
+        </div>
+
         <button class="primary-btn" onclick="addHabit()">＋ 加入習慣</button>
       </div>
 
@@ -182,7 +267,7 @@
         <div class="section-title" style="margin-top:0;">管理習慣與桌面小工具</div>
         <div id="settings-habit-list"></div>
         <button class="secondary-btn" onclick="pinToHomeScreen()">📌 將 4×2 小工具新增至手機桌面</button>
-        <button class="secondary-btn" onclick="openPdfModal()">📄 匯出含每日時間與備註的 PDF 報表</button>
+        <button class="secondary-btn" onclick="openPdfModal()">📄 自訂篩選並匯出 PDF 報表</button>
       </div>
     </section>
   </main>
@@ -194,14 +279,54 @@
   <button class="nav-btn" onclick="switchTab('settings', this)"><span class="nav-icon">⚙️</span><span>設定</span></button>
 </nav>
 
+<div id="cover-modal" class="modal-backdrop">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong id="cover-modal-title" style="font-size:15px;">更換習慣底圖</strong>
+      <button class="small-btn" onclick="closeCoverModal()">關閉</button>
+    </div>
+    <div class="field-label">內建插畫</div>
+    <div id="modal-art-picker" class="art-picker"></div>
+    <div class="field-label">已儲存的相簿圖片（點選即可套用，免重新上傳）</div>
+    <div id="modal-saved-picker" class="art-picker"></div>
+    <button type="button" class="upload-btn" onclick="triggerGalleryUpload('modal')">
+      📷 上傳新照片並套用
+    </button>
+  </div>
+</div>
+
 <div id="pdf-modal">
   <div class="pdf-toolbar">
-    <strong>慢漫・習慣打卡時間明細報表</strong>
+    <strong>慢漫・自訂 PDF 報表</strong>
     <div style="display:flex;gap:8px;">
       <button class="icon-pill" onclick="triggerPrintPdf()">匯出 / 列印 PDF</button>
       <button class="icon-pill" style="color:#555;" onclick="closePdfModal()">關閉</button>
     </div>
   </div>
+
+  <div class="pdf-filter-box">
+    <div class="filter-group-title">
+      <span>1. 選擇要納入報表的習慣</span>
+      <span style="display:flex;gap:6px;">
+        <button type="button" class="quote-btn" onclick="toggleAllReportHabits(true)">全選</button>
+        <button type="button" class="quote-btn" onclick="toggleAllReportHabits(false)">全不選</button>
+      </span>
+    </div>
+    <div id="pdf-habit-checks" class="check-chips"></div>
+
+    <div class="filter-group-title" style="margin-top:10px;"><span>2. 選擇要顯示的報表區塊</span></div>
+    <div class="check-chips">
+      <label class="check-chip"><input type="checkbox" id="chk-sec-heatmap" checked onchange="renderPdfPreview()" /> 近 90 日熱力圖</label>
+      <label class="check-chip"><input type="checkbox" id="chk-sec-logs" checked onchange="renderPdfPreview()" /> 每日打卡時間與備註明細</label>
+    </div>
+
+    <div class="filter-group-title" style="margin-top:10px;"><span>3. 篩選打卡類型</span></div>
+    <div class="check-chips">
+      <label class="check-chip"><input type="checkbox" id="chk-type-std" checked onchange="renderPdfPreview()" /> ✓ 標準完成</label>
+      <label class="check-chip"><input type="checkbox" id="chk-type-micro" checked onchange="renderPdfPreview()" /> 🌱 微完成</label>
+    </div>
+  </div>
+
   <div id="pdf-content"></div>
 </div>
 
@@ -238,12 +363,17 @@ const QUOTES = [
   "在忙碌的世界裡，為自己保留幾分鐘的慢時光。",
   "願你如樹苗般舒展，按自己的步調自在成長。"
 ];
+
 const ARTS = [
-  { key: "sprout", label: "樹苗" }, { key: "tree", label: "小樹" },
-  { key: "water", label: "飲水" }, { key: "exercise", label: "運動" },
-  { key: "reading", label: "閱讀" }, { key: "writing", label: "書寫" },
+  { key: "sprout", label: "樹苗" },
+  { key: "tree", label: "小樹" },
+  { key: "water", label: "飲水" },
+  { key: "exercise", label: "運動" },
+  { key: "reading", label: "閱讀" },
+  { key: "writing", label: "書寫" },
   { key: "smooth", label: "順暢" }
 ];
+
 const ART_SVGS = {
   sprout: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><rect width='160' height='100' fill='#dcf0d7'/><ellipse cx='80' cy='105' rx='95' ry='34' fill='#96704c'/><rect x='77' y='44' width='6' height='36' rx='3' fill='#428050'/><ellipse cx='61' cy='46' rx='18' ry='11' transform='rotate(-18 61 46)' fill='#52a05e'/><ellipse cx='99' cy='42' rx='20' ry='12' transform='rotate(18 99 42)' fill='#7cc47a'/></svg>`),
   tree: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><rect width='160' height='100' fill='#d2eadc'/><rect x='74' y='52' width='12' height='36' rx='4' fill='#755438'/><circle cx='66' cy='44' r='22' fill='#2d6a47'/><circle cx='94' cy='45' r='21' fill='#40865a'/><circle cx='80' cy='31' r='23' fill='#57a06e'/></svg>`),
@@ -253,10 +383,14 @@ const ART_SVGS = {
   writing: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><rect width='160' height='100' fill='#e6e1f4'/><rect x='46' y='18' width='68' height='64' rx='8' fill='#fffdf8' stroke='#7e72a6' stroke-width='3'/><line x1='84' y1='64' x2='122' y2='26' stroke='#4e8660' stroke-width='7' stroke-linecap='round'/></svg>`),
   smooth: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><rect width='160' height='100' fill='#ddf2e4'/><circle cx='80' cy='50' r='30' fill='#f6fcf7'/><circle cx='80' cy='50' r='16' fill='none' stroke='#4c9867' stroke-width='6' stroke-dasharray='38 14'/><circle cx='80' cy='50' r='7' fill='#5ca874'/></svg>`)
 };
-let state = { habits: [], logs: [], quoteIndex: 0 };
+
+let state = { habits: [], logs: [], savedImages: [], quoteIndex: 0 };
 let selectedArt = "sprout";
-let uploadedPhotoDataUrl = "";
+let selectedCustomImg = "";
+let uploadTarget = "new";
+let editingCoverHabitId = null;
 let composingMap = {};
+let reportSelectedHabitIds = new Set();
 
 function getTodayStr() {
   const d = new Date();
@@ -276,53 +410,147 @@ function loadState() {
   if (!state.habits || !state.habits.length) {
     state = {
       habits: [
-        { id: "h_water", name: "喝一杯溫開水", art: "water", customImg: "", pinned: true, memo: "" },
-        { id: "h_read", name: "睡前靜心閱讀", art: "reading", customImg: "", pinned: true, memo: "" },
-        { id: "h_exercise", name: "伸展散步 15 分鐘", art: "exercise", customImg: "", pinned: false, memo: "" }
+        { id: "h_water", name: "喝一杯溫開水", art: "water", customImg: "", memo: "" },
+        { id: "h_read", name: "睡前靜心閱讀", art: "reading", customImg: "", memo: "" },
+        { id: "h_exercise", name: "伸展散步 15 分鐘", art: "exercise", customImg: "", memo: "" }
       ],
-      logs: [], quoteIndex: 0
+      logs: [],
+      savedImages: [],
+      quoteIndex: 0
     };
   }
+  if (!Array.isArray(state.savedImages)) state.savedImages = [];
+  state.habits.forEach(h => {
+    if (h.customImg && !state.savedImages.some(img => img.dataUrl === h.customImg)) {
+      state.savedImages.push({ id: "img_" + Date.now() + "_" + Math.random().toString(36).slice(2,6), dataUrl: h.customImg });
+    }
+  });
 }
+
 function saveState() {
   const s = JSON.stringify(state);
   if (window.AndroidBridge && window.AndroidBridge.saveState) window.AndroidBridge.saveState(s);
   else localStorage.setItem("manman_v2_state", s);
 }
-window.reloadFromNative = function() { loadState(); renderAll(); };
-function artSrc(h) { return h.customImg || ART_SVGS[h.art] || ART_SVGS.sprout; }
-function nextQuote() { state.quoteIndex = ((state.quoteIndex || 0) + 1) % QUOTES.length; saveState(); renderQuote(); }
-function renderQuote() { document.getElementById("quote-text").textContent = QUOTES[(state.quoteIndex || 0) % QUOTES.length]; }
-function togglePin(id) {
-  const h = state.habits.find(x => x.id === id);
-  if (!h) return;
-  h.pinned = !h.pinned; saveState(); renderAll();
+
+window.reloadFromNative = function() {
+  loadState();
+  renderAll();
+};
+
+function artSrc(habit) {
+  return (habit.customImg && habit.customImg.startsWith("data:image"))
+    ? habit.customImg
+    : (ART_SVGS[habit.art] || ART_SVGS.sprout);
 }
-function updateMemo(id, value, isEnd) {
-  const h = state.habits.find(x => x.id === id);
+
+function storeImageInLibrary(dataUrl) {
+  if (!dataUrl || !dataUrl.startsWith("data:image")) return;
+  if (!state.savedImages.some(x => x.dataUrl === dataUrl)) {
+    state.savedImages.unshift({
+      id: "img_" + Date.now() + "_" + Math.random().toString(36).slice(2,6),
+      dataUrl
+    });
+    if (state.savedImages.length > 24) {
+      state.savedImages = state.savedImages.slice(0, 24);
+    }
+  }
+}
+
+window.onNativeImagePicked = function(dataUrl) {
+  if (!dataUrl) return;
+  storeImageInLibrary(dataUrl);
+  if (uploadTarget === "modal" && editingCoverHabitId) {
+    const h = state.habits.find(x => x.id === editingCoverHabitId);
+    if (h) {
+      h.customImg = dataUrl;
+      saveState();
+      renderAll();
+      renderCoverModal();
+    }
+  } else {
+    selectedCustomImg = dataUrl;
+    saveState();
+    renderSettings();
+  }
+};
+
+function triggerGalleryUpload(target) {
+  uploadTarget = target;
+  if (window.AndroidBridge && window.AndroidBridge.pickImageFromGallery) {
+    window.AndroidBridge.pickImageFromGallery();
+  } else {
+    document.getElementById("browser-file-input").click();
+  }
+}
+
+document.getElementById("browser-file-input").addEventListener("change", function(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const c = document.createElement("canvas");
+      const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+      c.width = Math.max(1, Math.round(img.width * scale));
+      c.height = Math.max(1, Math.round(img.height * scale));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      const dataUrl = c.toDataURL("image/jpeg", 0.82);
+      window.onNativeImagePicked(dataUrl);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = "";
+});
+
+function nextQuote() {
+  state.quoteIndex = ((state.quoteIndex || 0) + 1) % QUOTES.length;
+  saveState();
+  renderQuote();
+}
+
+function renderQuote() {
+  document.getElementById("quote-text").textContent = QUOTES[(state.quoteIndex || 0) % QUOTES.length];
+}
+
+function updateMemo(habitId, value, isEnd) {
+  const h = state.habits.find(x => x.id === habitId);
   if (!h) return;
-  if (composingMap[id] && !isEnd) return;
+  if (composingMap[habitId] && !isEnd) return;
   const trimmed = clamp10(value);
   h.memo = trimmed;
-  const inputEl = document.getElementById("memo-in-" + id);
+  const inputEl = document.getElementById("memo-in-" + habitId);
   if (inputEl && inputEl.value !== trimmed) inputEl.value = trimmed;
-  const cntEl = document.getElementById("memo-cnt-" + id);
+  const cntEl = document.getElementById("memo-cnt-" + habitId);
   const len = Array.from(trimmed).length;
-  if (cntEl) { cntEl.textContent = `${len}/10`; cntEl.className = "memo-count" + (len >= 10 ? " full" : ""); }
-  const clrEl = document.getElementById("memo-clr-" + id);
+  if (cntEl) {
+    cntEl.textContent = `${len}/10`;
+    cntEl.className = "memo-count" + (len >= 10 ? " full" : "");
+  }
+  const clrEl = document.getElementById("memo-clr-" + habitId);
   if (clrEl) clrEl.style.display = len > 0 ? "inline-block" : "none";
   saveState();
 }
-function clearMemo(id) { updateMemo(id, "", true); }
+
+function clearMemo(habitId) { updateMemo(habitId, "", true); }
+
 function checkIn(habitId, type) {
   const h = state.habits.find(x => x.id === habitId);
   if (!h) return;
   state.logs.push({
     id: "log_" + Date.now() + "_" + Math.floor(Math.random()*999),
-    habitId, date: getTodayStr(), time: getNowTimeStr(), type, memo: clamp10(h.memo || "")
+    habitId,
+    date: getTodayStr(),
+    time: getNowTimeStr(),
+    type,
+    memo: clamp10(h.memo || "")
   });
-  saveState(); renderAll();
+  saveState();
+  renderAll();
 }
+
 function renderToday() {
   const today = getTodayStr();
   document.getElementById("today-habits-list").innerHTML = state.habits.map(h => {
@@ -334,6 +562,7 @@ function renderToday() {
       const mText = l.memo ? ` · ${escapeHtml(l.memo)}` : "";
       return `<span class="log-chip ${l.type === 'micro' ? 'micro' : ''}">${icon} ${l.time}${mText}</span>`;
     }).join("");
+
     return `
       <div class="habit-card">
         <div class="card-row1">
@@ -342,10 +571,8 @@ function renderToday() {
             <div class="habit-name">${escapeHtml(h.name)}</div>
             <div class="habit-sub">今日已打卡 ${todayLogs.length} 次</div>
           </div>
-          <button class="pin-btn ${h.pinned ? 'pinned' : ''}" onclick="togglePin('${h.id}')">
-            ${h.pinned ? '📌 已釘選' : '☆ 釘選'}
-          </button>
         </div>
+
         <div class="memo-bar">
           <input id="memo-in-${h.id}" class="memo-input" type="text"
             placeholder="備註(限10字，打卡時一併記錄)"
@@ -356,34 +583,52 @@ function renderToday() {
           <span id="memo-cnt-${h.id}" class="memo-count ${memoLen >= 10 ? 'full' : ''}">${memoLen}/10</span>
           <button id="memo-clr-${h.id}" class="memo-clear" style="display:${memoLen > 0 ? 'inline-block' : 'none'}" onclick="clearMemo('${h.id}')">✕</button>
         </div>
+
         <div class="action-row">
           <button class="btn-std" onclick="checkIn('${h.id}', 'standard')">✓ 標準完成</button>
           <button class="btn-micro" onclick="checkIn('${h.id}', 'micro')">🌱 微完成</button>
         </div>
+
         ${chips ? `<div class="today-logs">${chips}</div>` : ''}
       </div>`;
   }).join("");
 }
-function buildHeatmapHtml(habit) {
+
+function buildHeatmapHtml(habit, allowedTypes) {
   const counts = {};
-  state.logs.filter(l => l.habitId === habit.id).forEach(l => { counts[l.date] = (counts[l.date] || 0) + 1; });
+  state.logs.filter(l => l.habitId === habit.id && (!allowedTypes || allowedTypes.has(l.type))).forEach(l => {
+    counts[l.date] = (counts[l.date] || 0) + 1;
+  });
   const cells = [], now = new Date();
   for (let i = 89; i >= 0; i--) {
-    const d = new Date(now); d.setDate(now.getDate() - i);
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
     const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     const c = counts[key] || 0;
     const cls = c >= 3 ? "l3" : c === 2 ? "l2" : c === 1 ? "l1" : "";
     cells.push(`<div class="hm-cell ${cls}" title="${key}: ${c}次"></div>`);
   }
-  const total = state.logs.filter(l => l.habitId === habit.id).length;
-  return `<div class="heatmap-wrap"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;"><span>${escapeHtml(habit.name)}</span><span style="color:#2f7a4d;">累計 ${total} 次</span></div><div class="heatmap-grid">${cells.join("")}</div></div>`;
+  const total = state.logs.filter(l => l.habitId === habit.id && (!allowedTypes || allowedTypes.has(l.type))).length;
+  return `
+    <div class="heatmap-wrap">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+        <span>${escapeHtml(habit.name)}</span>
+        <span style="color:#2f7a4d;">累計 ${total} 次</span>
+      </div>
+      <div class="heatmap-grid">${cells.join("")}</div>
+    </div>`;
 }
+
 function renderHistory() {
-  document.getElementById("history-heatmaps").innerHTML = state.habits.map(buildHeatmapHtml).join("");
-  const nameMap = {}; state.habits.forEach(h => nameMap[h.id] = h.name);
+  document.getElementById("history-heatmaps").innerHTML = state.habits.map(h => buildHeatmapHtml(h, null)).join("");
+  const nameMap = {};
+  state.habits.forEach(h => nameMap[h.id] = h.name);
   const sorted = [...state.logs].reverse().slice(0, 60);
   const el = document.getElementById("history-log-list");
-  if (!sorted.length) { el.innerHTML = `<div class="log-item" style="color:#788f80;">尚無打卡紀錄，回到「今日」試試第一次打卡吧！</div>`; return; }
+  if (!sorted.length) {
+    el.innerHTML = `<div class="log-item" style="color:#788f80;">尚無打卡紀錄，回到「今日」試試第一次打卡吧！</div>`;
+    return;
+  }
   el.innerHTML = sorted.map(l => `
     <div class="log-item">
       <div>
@@ -393,73 +638,255 @@ function renderHistory() {
       <span class="log-chip ${l.type === 'micro' ? 'micro' : ''}">${l.type === 'standard' ? '✓ 標準' : '🌱 微完成'}</span>
     </div>`).join("");
 }
+
 function renderSettings() {
   document.getElementById("art-picker").innerHTML = ARTS.map(a => `
-    <div class="art-opt ${selectedArt === a.key ? 'selected' : ''}" onclick="selectArt('${a.key}')">
-      <img src="${ART_SVGS[a.key]}" alt="${a.label}" /><span>${a.label}</span>
+    <div class="art-opt ${!selectedCustomImg && selectedArt === a.key ? 'selected' : ''}" onclick="selectNewBuiltInArt('${a.key}')">
+      <img src="${ART_SVGS[a.key]}" alt="${a.label}" />
+      <span>${a.label}</span>
     </div>`).join("");
+
+  const savedEl = document.getElementById("saved-gallery-picker");
+  if (!state.savedImages.length) {
+    savedEl.style.display = "block";
+    savedEl.innerHTML = `<div style="font-size:12px;color:#83998b;padding:4px 0;">尚無已儲存的相簿照片，點擊下方按鈕上傳後會自動保存在這裡。</div>`;
+  } else {
+    savedEl.style.display = "grid";
+    savedEl.innerHTML = state.savedImages.map((imgObj, idx) => `
+      <div class="art-opt ${selectedCustomImg === imgObj.dataUrl ? 'selected' : ''}" onclick="selectNewSavedImg('${imgObj.id}')">
+        <img src="${imgObj.dataUrl}" alt="已存圖片" />
+        <span>照片 ${idx + 1}</span>
+        <button type="button" class="saved-del" title="從圖片庫移除" onclick="event.stopPropagation();deleteSavedImage('${imgObj.id}')">✕</button>
+      </div>`).join("");
+  }
+
+  const prevBox = document.getElementById("new-photo-preview");
+  if (selectedCustomImg) {
+    prevBox.style.display = "flex";
+    document.getElementById("new-photo-preview-img").src = selectedCustomImg;
+  } else {
+    prevBox.style.display = "none";
+  }
+
   document.getElementById("settings-habit-list").innerHTML = state.habits.map(h => `
     <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef4ee;gap:8px;">
       <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-        <img src="${artSrc(h)}" style="width:36px;height:36px;border-radius:10px;object-fit:cover;" />
+        <img src="${artSrc(h)}" style="width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
         <span style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(h.name)}</span>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0;">
-        <button class="pin-btn ${h.pinned ? 'pinned' : ''}" onclick="togglePin('${h.id}')">${h.pinned ? '已釘選' : '釘選'}</button>
+        <button class="small-btn" onclick="openCoverModal('${h.id}')">換底圖</button>
         <button class="del-btn" onclick="deleteHabit('${h.id}')">刪除</button>
       </div>
     </div>`).join("");
 }
-function selectArt(k) { selectedArt = k; renderSettings(); }
-document.getElementById("new-habit-photo").addEventListener("change", function(e) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) { uploadedPhotoDataUrl = ""; return; }
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    const img = new Image();
-    img.onload = function() {
-      const c = document.createElement("canvas");
-      const scale = Math.min(1, 480 / img.width);
-      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      uploadedPhotoDataUrl = c.toDataURL("image/jpeg", 0.78);
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-});
+
+function selectNewBuiltInArt(k) {
+  selectedArt = k;
+  selectedCustomImg = "";
+  renderSettings();
+}
+
+function selectNewSavedImg(imgId) {
+  const found = state.savedImages.find(x => x.id === imgId);
+  if (found) {
+    selectedCustomImg = found.dataUrl;
+    renderSettings();
+  }
+}
+
+function clearNewCustomPhoto() {
+  selectedCustomImg = "";
+  renderSettings();
+}
+
+function deleteSavedImage(imgId) {
+  const found = state.savedImages.find(x => x.id === imgId);
+  if (found && selectedCustomImg === found.dataUrl) {
+    selectedCustomImg = "";
+  }
+  state.savedImages = state.savedImages.filter(x => x.id !== imgId);
+  saveState();
+  renderSettings();
+  if (editingCoverHabitId) renderCoverModal();
+}
+
 function addHabit() {
   const input = document.getElementById("new-habit-name");
   const name = (input.value || "").trim();
   if (!name) return alert("請先輸入習慣名稱");
-  state.habits.push({ id: "h_" + Date.now(), name, art: selectedArt, customImg: uploadedPhotoDataUrl || "", pinned: true, memo: "" });
-  input.value = ""; uploadedPhotoDataUrl = ""; document.getElementById("new-habit-photo").value = "";
-  saveState(); renderAll(); alert("已新增習慣！");
+  state.habits.push({
+    id: "h_" + Date.now(),
+    name,
+    art: selectedArt,
+    customImg: selectedCustomImg || "",
+    memo: ""
+  });
+  input.value = "";
+  selectedCustomImg = "";
+  saveState();
+  renderAll();
+  alert("已新增習慣！");
 }
-function deleteHabit(id) { state.habits = state.habits.filter(h => h.id !== id); saveState(); renderAll(); }
+
+function deleteHabit(id) {
+  state.habits = state.habits.filter(h => h.id !== id);
+  saveState();
+  renderAll();
+}
+
+function openCoverModal(habitId) {
+  editingCoverHabitId = habitId;
+  const h = state.habits.find(x => x.id === habitId);
+  if (!h) return;
+  document.getElementById("cover-modal-title").textContent = `更換「${h.name}」的底圖`;
+  renderCoverModal();
+  document.getElementById("cover-modal").classList.add("open");
+}
+
+function closeCoverModal() {
+  editingCoverHabitId = null;
+  document.getElementById("cover-modal").classList.remove("open");
+}
+
+function renderCoverModal() {
+  const h = state.habits.find(x => x.id === editingCoverHabitId);
+  if (!h) return;
+  document.getElementById("modal-art-picker").innerHTML = ARTS.map(a => `
+    <div class="art-opt ${!h.customImg && h.art === a.key ? 'selected' : ''}" onclick="applyCoverToHabit('${a.key}', '')">
+      <img src="${ART_SVGS[a.key]}" alt="${a.label}" />
+      <span>${a.label}</span>
+    </div>`).join("");
+
+  const savedWrap = document.getElementById("modal-saved-picker");
+  if (!state.savedImages.length) {
+    savedWrap.style.display = "block";
+    savedWrap.innerHTML = `<div style="font-size:12px;color:#83998b;">尚無已儲存的相簿照片</div>`;
+  } else {
+    savedWrap.style.display = "grid";
+    savedWrap.innerHTML = state.savedImages.map((imgObj, idx) => `
+      <div class="art-opt ${h.customImg === imgObj.dataUrl ? 'selected' : ''}" onclick="applySavedCoverToHabit('${imgObj.id}')">
+        <img src="${imgObj.dataUrl}" alt="已存圖片" />
+        <span>照片 ${idx + 1}</span>
+      </div>`).join("");
+  }
+}
+
+function applyCoverToHabit(artKey, customUrl) {
+  const h = state.habits.find(x => x.id === editingCoverHabitId);
+  if (!h) return;
+  h.art = artKey;
+  h.customImg = customUrl;
+  saveState();
+  renderAll();
+  renderCoverModal();
+}
+
+function applySavedCoverToHabit(imgId) {
+  const found = state.savedImages.find(x => x.id === imgId);
+  if (!found) return;
+  applyCoverToHabit("sprout", found.dataUrl);
+}
+
 function pinToHomeScreen() {
-  if (window.AndroidBridge && window.AndroidBridge.requestPinWidget) window.AndroidBridge.requestPinWidget("慢漫");
-  else alert("請在 Android 手機桌面長按空白處 → 小工具 → 新增「慢漫 4×2 習慣打卡」");
+  if (window.AndroidBridge && window.AndroidBridge.requestPinWidget) {
+    window.AndroidBridge.requestPinWidget("慢漫");
+  } else {
+    alert("請在 Android 手機桌面長按空白處 → 小工具 → 新增「慢漫 4×2 習慣打卡」");
+  }
 }
+
 function openPdfModal() {
-  const nameMap = {}; state.habits.forEach(h => nameMap[h.id] = h.name);
-  const heatmaps = state.habits.map(buildHeatmapHtml).join("");
-  const rows = [...state.logs].reverse().map(l => `
-    <tr><td>${l.date}</td><td>${l.time}</td><td>${escapeHtml(nameMap[l.habitId] || "")}</td>
-    <td>${l.type === "standard" ? "✓ 標準完成" : "🌱 微完成"}</td><td>${escapeHtml(l.memo || "—")}</td></tr>
-  `).join("") || `<tr><td colspan="5" style="text-align:center;color:#777;">尚無打卡明細</td></tr>`;
-  document.getElementById("pdf-content").innerHTML = `
-    <p style="font-size:12px;color:#617869;margin-top:0;">產出日期：${getTodayStr()} ${getNowTimeStr()}</p>
-    <h3 style="margin:8px 0;">一、各習慣近 90 日熱力圖</h3>${heatmaps}
-    <h3 style="margin:14px 0 6px;">二、每日打卡時間與備註明細</h3>
-    <table class="report-table"><thead><tr><th>日期</th><th>時間</th><th>習慣</th><th>類型</th><th>備註(限10字)</th></tr></thead><tbody>${rows}</tbody></table>`;
+  reportSelectedHabitIds = new Set(state.habits.map(h => h.id));
+  renderPdfHabitCheckboxes();
+  renderPdfPreview();
   document.getElementById("pdf-modal").classList.add("open");
 }
-function closePdfModal() { document.getElementById("pdf-modal").classList.remove("open"); }
+
+function closePdfModal() {
+  document.getElementById("pdf-modal").classList.remove("open");
+}
+
+function renderPdfHabitCheckboxes() {
+  document.getElementById("pdf-habit-checks").innerHTML = state.habits.map(h => `
+    <label class="check-chip">
+      <input type="checkbox" ${reportSelectedHabitIds.has(h.id) ? "checked" : ""}
+        onchange="toggleSingleReportHabit('${h.id}', this.checked)" />
+      ${escapeHtml(h.name)}
+    </label>`).join("");
+}
+
+function toggleSingleReportHabit(id, checked) {
+  if (checked) reportSelectedHabitIds.add(id);
+  else reportSelectedHabitIds.delete(id);
+  renderPdfPreview();
+}
+
+function toggleAllReportHabits(selectAll) {
+  if (selectAll) reportSelectedHabitIds = new Set(state.habits.map(h => h.id));
+  else reportSelectedHabitIds.clear();
+  renderPdfHabitCheckboxes();
+  renderPdfPreview();
+}
+
+function renderPdfPreview() {
+  const includeHeatmap = document.getElementById("chk-sec-heatmap").checked;
+  const includeLogs = document.getElementById("chk-sec-logs").checked;
+  const includeStd = document.getElementById("chk-type-std").checked;
+  const includeMicro = document.getElementById("chk-type-micro").checked;
+
+  const allowedTypes = new Set();
+  if (includeStd) allowedTypes.add("standard");
+  if (includeMicro) allowedTypes.add("micro");
+
+  const chosenHabits = state.habits.filter(h => reportSelectedHabitIds.has(h.id));
+  const nameMap = {};
+  state.habits.forEach(h => nameMap[h.id] = h.name);
+
+  if (!chosenHabits.length || (!includeHeatmap && !includeLogs) || allowedTypes.size === 0) {
+    document.getElementById("pdf-content").innerHTML = `
+      <div style="padding:24px;text-align:center;color:#788f80;border:1px dashed #dce7dc;border-radius:14px;">
+        請在上方至少勾選一個習慣、一個報表區塊與一種打卡類型。
+      </div>`;
+    return;
+  }
+
+  let html = `<p style="font-size:12px;color:#617869;margin-top:0;">產出日期：${getTodayStr()} ${getNowTimeStr()} · 已選 ${chosenHabits.length} 項習慣</p>`;
+
+  if (includeHeatmap) {
+    html += `<h3 style="margin:8px 0;">近 90 日習慣熱力圖</h3>` +
+      chosenHabits.map(h => buildHeatmapHtml(h, allowedTypes)).join("");
+  }
+
+  if (includeLogs) {
+    const filteredLogs = [...state.logs].reverse().filter(l =>
+      reportSelectedHabitIds.has(l.habitId) && allowedTypes.has(l.type)
+    );
+    const rows = filteredLogs.map(l => `
+      <tr>
+        <td>${l.date}</td>
+        <td>${l.time}</td>
+        <td>${escapeHtml(nameMap[l.habitId] || "")}</td>
+        <td>${l.type === "standard" ? "✓ 標準完成" : "🌱 微完成"}</td>
+        <td>${escapeHtml(l.memo || "—")}</td>
+      </tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:#777;">符合篩選條件的打卡明細為 0 筆</td></tr>`;
+
+    html += `
+      <h3 style="margin:14px 0 6px;">每日打卡時間與備註明細</h3>
+      <table class="report-table">
+        <thead><tr><th>日期</th><th>時間</th><th>習慣</th><th>類型</th><th>備註(限10字)</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+  }
+
+  document.getElementById("pdf-content").innerHTML = html;
+}
+
 function triggerPrintPdf() {
   if (window.AndroidBridge && window.AndroidBridge.exportPdfReport) window.AndroidBridge.exportPdfReport();
   else window.print();
 }
+
 function switchTab(tab, btn) {
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
@@ -467,9 +894,20 @@ function switchTab(tab, btn) {
   btn.classList.add("active");
   renderAll();
 }
-function escapeHtml(s) { return String(s || "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function renderAll() { renderQuote(); renderToday(); renderHistory(); renderSettings(); }
-loadState(); renderAll();
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderAll() {
+  renderQuote();
+  renderToday();
+  renderHistory();
+  renderSettings();
+}
+
+loadState();
+renderAll();
 </script>
 </body>
 </html>

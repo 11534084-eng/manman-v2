@@ -7,4 +7,15 @@
         <item name="android:statusBarColor">#F4F7F2</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
+
+    <style name="Theme.ManMan.TransparentDialog" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">#2F7A4D</item>
+        <item name="colorAccent">#2F7A4D</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.35</item>
+    </style>
 </resources>

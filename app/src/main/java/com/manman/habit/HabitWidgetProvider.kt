@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
 import android.view.View
@@ -30,6 +31,23 @@ class HabitWidgetProvider : AppWidgetProvider() {
             }
         }
 
+        private fun decodeSafeWidgetBitmap(dataUrl: String): Bitmap? {
+            return try {
+                val b64 = dataUrl.substringAfter(",")
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                var sample = 1
+                while (bounds.outWidth / sample > 480 || bounds.outHeight / sample > 320) {
+                    sample *= 2
+                }
+                val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+            } catch (_: Exception) {
+                null
+            }
+        }
+
         fun updateSingleWidget(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_habit_4x2)
 
@@ -50,15 +68,6 @@ class HabitWidgetProvider : AppWidgetProvider() {
                     break
                 }
             }
-            if (habit == null) {
-                for (i in 0 until habits.length()) {
-                    val h = habits.getJSONObject(i)
-                    if (h.optBoolean("pinned", false)) {
-                        habit = h
-                        break
-                    }
-                }
-            }
             if (habit == null && habits.length() > 0) {
                 habit = habits.getJSONObject(0)
             }
@@ -68,22 +77,16 @@ class HabitWidgetProvider : AppWidgetProvider() {
                 val habitName = habit.optString("name", "慢漫習慣")
                 val artKey = habit.optString("art", "sprout")
                 val customImg = habit.optString("customImg", "")
-                val draftMemo = habit.optString("memo", "").take(10)
+                val draftMemo = HabitStore.clamp10(habit.optString("memo", ""))
 
                 views.setTextViewText(R.id.widget_habit_name, habitName)
 
                 var loadedCustom = false
                 if (customImg.startsWith("data:image")) {
-                    try {
-                        val b64 = customImg.substringAfter(",")
-                        val bytes = Base64.decode(b64, Base64.DEFAULT)
-                        val opts = BitmapFactory.Options().apply { inSampleSize = 2 }
-                        val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
-                        if (bmp != null) {
-                            views.setImageViewBitmap(R.id.widget_bg_image, bmp)
-                            loadedCustom = true
-                        }
-                    } catch (_: Exception) {
+                    val bmp = decodeSafeWidgetBitmap(customImg)
+                    if (bmp != null) {
+                        views.setImageViewBitmap(R.id.widget_bg_image, bmp)
+                        loadedCustom = true
                     }
                 }
                 if (!loadedCustom) {
@@ -108,7 +111,7 @@ class HabitWidgetProvider : AppWidgetProvider() {
                     if (l.optString("habitId") == habitId && l.optString("date") == today) {
                         todayCount++
                         latestTime = l.optString("time", "")
-                        latestMemo = l.optString("memo", "")
+                        latestMemo = HabitStore.clamp10(l.optString("memo", ""))
                     }
                 }
 
@@ -120,8 +123,8 @@ class HabitWidgetProvider : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_status_badge, statusText)
 
                 val displayMemo = when {
-                    latestMemo.isNotEmpty() -> "備註：$latestMemo"
-                    draftMemo.isNotEmpty() -> "待記：$draftMemo"
+                    draftMemo.isNotEmpty() -> "備註：$draftMemo"
+                    latestMemo.isNotEmpty() -> "上次：$latestMemo"
                     else -> ""
                 }
                 if (displayMemo.isNotEmpty()) {
@@ -131,6 +134,7 @@ class HabitWidgetProvider : AppWidgetProvider() {
                     views.setViewVisibility(R.id.widget_memo_line, View.GONE)
                 }
 
+                // Tapping widget background opens full MainActivity
                 val openIntent = Intent(context, MainActivity::class.java)
                 val openPi = PendingIntent.getActivity(
                     context,
@@ -140,6 +144,21 @@ class HabitWidgetProvider : AppWidgetProvider() {
                 )
                 views.setOnClickPendingIntent(R.id.widget_root, openPi)
 
+                // Tapping ✏️ 備註 opens transparent floating WidgetMemoActivity over desktop
+                val memoIntent = Intent(context, WidgetMemoActivity::class.java).apply {
+                    putExtra(EXTRA_HABIT_ID, habitId)
+                    putExtra(EXTRA_WIDGET_ID, appWidgetId)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                }
+                val memoPi = PendingIntent.getActivity(
+                    context,
+                    appWidgetId * 10 + 3,
+                    memoIntent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+                views.setOnClickPendingIntent(R.id.btn_widget_memo, memoPi)
+
+                // Bottom-Left: Standard check-in
                 val stdIntent = Intent(context, HabitWidgetProvider::class.java).apply {
                     action = ACTION_CHECKIN_STANDARD
                     putExtra(EXTRA_HABIT_ID, habitId)
@@ -153,6 +172,7 @@ class HabitWidgetProvider : AppWidgetProvider() {
                 )
                 views.setOnClickPendingIntent(R.id.btn_widget_standard, stdPi)
 
+                // Bottom-Right: Micro check-in
                 val microIntent = Intent(context, HabitWidgetProvider::class.java).apply {
                     action = ACTION_CHECKIN_MICRO
                     putExtra(EXTRA_HABIT_ID, habitId)

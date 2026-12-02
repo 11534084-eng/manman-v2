@@ -37,11 +37,8 @@ class HabitWidgetConfigActivity : AppCompatActivity() {
 
         for (i in 0 until habits.length()) {
             val h = habits.getJSONObject(i)
-            val id = h.optString("id")
-            val name = h.optString("name")
-            val pinned = if (h.optBoolean("pinned", false)) "📌 " else ""
-            ids.add(id)
-            labels.add("$pinned$name")
+            ids.add(h.optString("id"))
+            labels.add(h.optString("name"))
         }
 
         val listView = findViewById<ListView>(R.id.list_habits)
