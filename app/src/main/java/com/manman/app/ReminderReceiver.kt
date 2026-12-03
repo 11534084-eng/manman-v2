@@ -101,7 +101,7 @@ class ReminderReceiver : BroadcastReceiver() {
         )
 
         val notif = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_manman)
             .setContentTitle("慢漫溫柔提醒 · $title")
             .setContentText("不用急，哪怕只是微完成，也已經很棒了。")
             .setAutoCancel(true)

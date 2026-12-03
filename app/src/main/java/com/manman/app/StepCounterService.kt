@@ -137,7 +137,7 @@ class StepCounterService : Service(), SensorEventListener {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_manman)
             .setContentTitle("今日步數：$fmtSteps 步")
             .setContentText(contentText)
             .setOngoing(true)

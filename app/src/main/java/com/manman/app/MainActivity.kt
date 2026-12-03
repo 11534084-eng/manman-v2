@@ -137,9 +137,7 @@ class MainActivity : AppCompatActivity() {
                     "(typeof window.handleAndroidBack === 'function') ? window.handleAndroidBack() : false"
                 ) { result ->
                     if (result != "true") {
-                        isEnabled = false
-                        onBackPressedDispatcher.onBackPressed()
-                        isEnabled = true
+                        finish()
                     }
                 }
             }
