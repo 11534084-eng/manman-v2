@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>慢漫 v2.5.8</title>
+<title>慢漫 v2.5.9</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
@@ -1279,15 +1279,228 @@
     margin-bottom: 7px;
   }
 
+
+  /* v9: 1.4s Checkmark Stroke Cold-Start Splash Animation */
+  .app-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #F7F3EC;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    animation: splashLayerExit 0.30s ease-in-out 1.10s forwards;
+  }
+  .app-splash.hidden {
+    display: none !important;
+  }
+  .app-splash.skipping {
+    animation: splashQuickFade 0.16s ease-out forwards !important;
+  }
+  .splash-mark-wrap {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .splash-dot {
+    position: absolute;
+    left: 14px;
+    top: 31px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2F6B4F;
+    transform: scale(0);
+    animation: splashDotPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) 0.00s forwards;
+  }
+  .splash-halo {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 2px solid #4BA475;
+    background: radial-gradient(circle, rgba(227,242,232,0.55) 0%, rgba(227,242,232,0) 72%);
+    opacity: 0;
+    transform: scale(0.72);
+    animation: splashHaloPulse 0.42s ease-out 0.62s forwards;
+  }
+  .splash-check-svg {
+    width: 68px;
+    height: 68px;
+    overflow: visible;
+    position: relative;
+    z-index: 1;
+  }
+  .splash-check-path {
+    fill: none;
+    stroke: #2F6B4F;
+    stroke-width: 4.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 52;
+    stroke-dashoffset: 52;
+    animation: splashDrawCheck 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.20s forwards;
+  }
+  .splash-brand {
+    margin-top: 14px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(6px);
+    animation: splashTextRise 0.28s ease-out 0.65s forwards;
+  }
+  .splash-brand-title {
+    font-family: var(--kai-font);
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #2C352B;
+  }
+  .splash-brand-sub {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #7D786C;
+    letter-spacing: 0.6px;
+  }
+
+  @keyframes splashDotPop {
+    0%   { transform: scale(0); opacity: 0.6; }
+    75%  { transform: scale(1.18); opacity: 1; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+  @keyframes splashDrawCheck {
+    0%   { stroke-dashoffset: 52; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes splashHaloPulse {
+    0%   { opacity: 0.34; transform: scale(0.75); }
+    100% { opacity: 0; transform: scale(1.42); }
+  }
+  @keyframes splashTextRise {
+    0%   { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes splashLayerExit {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  }
+  @keyframes splashQuickFade {
+    0%   { opacity: 1; }
+    100% { opacity: 0; pointer-events: none; }
+  }
+
+  /* v9: Interactive Reminder Pill & Persistent Note Clear Button on Today Cards */
+  .habit-reminder-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(6px);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .habit-reminder-pill:active {
+    background: rgba(255, 255, 255, 0.36);
+    transform: scale(0.96);
+  }
+  .habit-reminder-pill.unset {
+    background: rgba(16, 24, 18, 0.28);
+    border-color: rgba(255, 255, 255, 0.24);
+    font-weight: 600;
+  }
+  .note-input-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+  }
+  .note-input-wrap .note-input {
+    width: 100%;
+    padding-right: 28px;
+  }
+  .note-clear-btn {
+    position: absolute;
+    right: 7px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: none;
+    background: #E2DBD0;
+    color: #5C584F;
+    font-size: 11px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .note-clear-btn:active {
+    background: #CFC6B8;
+  }
+  @media print {
+    .app-splash, #editReminderModal { display: none !important; }
+  }
+
 </style>
 </head>
 <body>
+
+<!-- 開場筆畫打勾動畫 (1.4s 冷啟動播放，輕觸可立即略過) -->
+<div id="appSplashOverlay" class="app-splash" onclick="dismissSplashImmediate()">
+  <div class="splash-mark-wrap">
+    <div class="splash-halo"></div>
+    <div class="splash-dot"></div>
+    <svg class="splash-check-svg" viewBox="0 0 68 68" aria-hidden="true">
+      <path class="splash-check-path" d="M 18 35 L 29 46 L 51 22" />
+    </svg>
+  </div>
+  <div class="splash-brand">
+    <div class="splash-brand-title">慢漫</div>
+    <div class="splash-brand-sub">慢慢來，每一步都算數</div>
+  </div>
+</div>
+<script>
+  (function() {
+    var el = document.getElementById('appSplashOverlay');
+    if (!el) return;
+    try {
+      if (sessionStorage.getItem('manman_splash_played') === '1') {
+        el.classList.add('hidden');
+        return;
+      }
+      sessionStorage.setItem('manman_splash_played', '1');
+    } catch (_) {}
+    setTimeout(function() {
+      if (el) el.classList.add('hidden');
+    }, 1420);
+  })();
+  function dismissSplashImmediate() {
+    var el = document.getElementById('appSplashOverlay');
+    if (!el || el.classList.contains('hidden') || el.classList.contains('skipping')) return;
+    el.classList.add('skipping');
+    setTimeout(function() {
+      el.classList.add('hidden');
+    }, 170);
+  }
+</script>
+
 
 <div class="app-shell">
   <header class="top-header">
     <div class="brand-wrap">
       <div class="brand-title">慢漫</div>
-      <span class="brand-ver">v2.5.8</span>
+      <span class="brand-ver">v2.5.9</span>
     </div>
     <div class="header-right">
       <button id="proStatusPill" class="pro-pill free" onclick="openProModal()">免費版 · 升級 Pro</button>
@@ -1554,6 +1767,24 @@
   </div>
 </div>
 
+<!-- 編輯習慣提醒時間彈窗 (v9) -->
+<div id="editReminderModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'editReminderModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="editReminderModalTitle">⏰ 設定提醒時間</div>
+      <button class="close-btn" onclick="closeModal('editReminderModal')">✕</button>
+    </div>
+    <p style="margin:0 0 10px; font-size:13px; color:var(--ink-sub);">
+      選擇每日溫柔提醒的時間，儲存後會立即同步系統鬧鐘與設定頁。
+    </p>
+    <input id="editReminderTimeInput" class="text-field" type="time" />
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+      <button class="btn-micro" onclick="clearHabitReminder()">關閉提醒</button>
+      <button class="btn-std" onclick="saveHabitReminder()">儲存提醒</button>
+    </div>
+  </div>
+</div>
+
 <!-- PDF 報表預覽彈窗 -->
 <div id="pdfModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'pdfModal')">
   <div class="modal-sheet">
@@ -1738,9 +1969,9 @@
 
   function buildInitialState() {
     const today = getTodayKey();
-    const h1 = { id: 'h_water', name: '喝一杯溫水', time: '08:30', themeId: 'ocean', customPhoto: '' };
-    const h2 = { id: 'h_stretch', name: '伸展五分鐘', time: '21:00', themeId: 'forest', customPhoto: '' };
-    const h3 = { id: 'h_read', name: '靜心閱讀十頁', time: '', themeId: 'dawn', customPhoto: '' };
+    const h1 = { id: 'h_water', name: '喝一杯溫水', time: '08:30', themeId: 'ocean', customPhoto: '', lastNote: '' };
+    const h2 = { id: 'h_stretch', name: '伸展五分鐘', time: '21:00', themeId: 'forest', customPhoto: '', lastNote: '' };
+    const h3 = { id: 'h_read', name: '靜心閱讀十頁', time: '', themeId: 'dawn', customPhoto: '', lastNote: '' };
 
     return {
       isPro: hasBridge ? !!window.AndroidBridge.isProUser() : false,
@@ -1812,6 +2043,12 @@
       }
       if (!Array.isArray(parsed.savedPhotos)) parsed.savedPhotos = [];
       parsed.habits.forEach(h => {
+        if (typeof h.lastNote !== 'string') {
+          const latestLog = parsed.logs.find(l => l.habitId === h.id && l.note);
+          h.lastNote = latestLog ? String(latestLog.note).slice(0, 10) : '';
+        }
+      });
+      parsed.habits.forEach(h => {
         if (h.customPhoto && !h.customPhotoId) {
           let existing = parsed.savedPhotos.find(p => p.dataUrl === h.customPhoto);
           if (!existing) {
@@ -1845,6 +2082,7 @@
   let pendingCustomPhoto = '';
   let pendingCustomPhotoId = '';
   let editBgHabitId = null;
+  let editReminderHabitId = null;
   let editBgThemeId = THEMES[0].id;
   let editBgPhoto = '';
   let editBgPhotoId = '';
@@ -1904,6 +2142,12 @@
         if (log && log.id && !existingIds.has(log.id)) {
           state.logs.unshift(log);
           existingIds.add(log.id);
+          if (log.note && String(log.note).trim()) {
+            const targetHabit = state.habits.find(h => h.id === log.habitId);
+            if (targetHabit) {
+              targetHabit.lastNote = String(log.note).trim().slice(0, 10);
+            }
+          }
           added++;
         }
       });
@@ -2030,7 +2274,7 @@
   };
 
   window.handleAndroidBack = function() {
-    const modals = ['editBgModal', 'deleteLogModal', 'pdfModal', 'proModal', 'goalModal'];
+    const modals = ['editReminderModal', 'editBgModal', 'deleteLogModal', 'pdfModal', 'proModal', 'goalModal'];
     for (const id of modals) {
       if (document.getElementById(id).classList.contains('open')) {
         closeModal(id);
@@ -2214,17 +2458,19 @@
 
     const today = getTodayKey();
     container.innerHTML = state.habits.map(h => {
-      const theme = getThemeObj(h.themeId);
       const todayCount = state.logs.filter(l => l.habitId === h.id && l.date === today).length;
-      const badgeEmoji = h.customPhoto ? '🖼️' : theme.emoji;
-      const reminderStr = h.time ? `🔔 ${escapeHtml(h.time)}` : '自由節奏';
+      const reminderBtnHtml = h.time
+        ? `<button type="button" class="habit-reminder-pill" onclick="openEditReminderModal('${h.id}')">⏰ ${escapeHtml(h.time)} ✎</button>`
+        : `<button type="button" class="habit-reminder-pill unset" onclick="openEditReminderModal('${h.id}')">⏰ 設定提醒</button>`;
+      const carriedNote = typeof h.lastNote === 'string' ? h.lastNote : '';
+      const clearBtnStyle = carriedNote.length > 0 ? 'display:flex;' : 'display:none;';
 
       return `
         <div class="habit-card">
           <div class="habit-banner" style="${getHabitBannerStyle(h)}">
             <div class="habit-banner-left">
-              <div class="habit-name">${badgeEmoji} ${escapeHtml(h.name)}</div>
-              <div class="habit-meta"><span>${reminderStr}</span></div>
+              <div class="habit-name">${escapeHtml(h.name)}</div>
+              <div class="habit-meta">${reminderBtnHtml}</div>
             </div>
             <div class="habit-banner-right">
               <span class="today-count-badge">今日 ${todayCount} 次</span>
@@ -2232,10 +2478,16 @@
           </div>
           <div class="habit-body">
             <div class="note-input-row">
-              <input id="note_${h.id}" class="note-input" type="text" maxlength="10"
-                placeholder="寫下小備註（最多 10 字，選填）"
-                oninput="updateNoteCounter('${h.id}')" />
-              <span id="counter_${h.id}" class="note-counter">0/10</span>
+              <div class="note-input-wrap">
+                <input id="note_${h.id}" class="note-input" type="text" maxlength="10"
+                  value="${escapeHtml(carriedNote)}"
+                  placeholder="寫下小備註（沿用至下次修改，最多 10 字）"
+                  oninput="updateNoteCounter('${h.id}')" />
+                <button type="button" id="clearNote_${h.id}" class="note-clear-btn"
+                  style="${clearBtnStyle}" title="清除備註"
+                  onclick="clearHabitNote('${h.id}')">✕</button>
+              </div>
+              <span id="counter_${h.id}" class="note-counter">${carriedNote.length}/10</span>
             </div>
             <div class="checkin-btns">
               <button class="btn-std" onclick="doCheckIn('${h.id}', 'standard')">✓ 標準完成</button>
@@ -2247,17 +2499,89 @@
     }).join('');
   }
 
+  let noteSaveTimer = null;
   window.updateNoteCounter = function(habitId) {
     const inp = document.getElementById(`note_${habitId}`);
     const cnt = document.getElementById(`counter_${habitId}`);
-    if (inp && cnt) cnt.textContent = `${inp.value.length}/10`;
+    const clr = document.getElementById(`clearNote_${habitId}`);
+    if (!inp) return;
+    if (cnt) cnt.textContent = `${inp.value.length}/10`;
+    if (clr) clr.style.display = inp.value.length > 0 ? 'flex' : 'none';
+    const habit = state.habits.find(h => h.id === habitId);
+    if (habit) {
+      habit.lastNote = inp.value.slice(0, 10);
+      clearTimeout(noteSaveTimer);
+      noteSaveTimer = setTimeout(() => saveState(), 250);
+    }
+  };
+
+  window.clearHabitNote = function(habitId) {
+    const inp = document.getElementById(`note_${habitId}`);
+    const cnt = document.getElementById(`counter_${habitId}`);
+    const clr = document.getElementById(`clearNote_${habitId}`);
+    if (inp) inp.value = '';
+    if (cnt) cnt.textContent = '0/10';
+    if (clr) clr.style.display = 'none';
+    const habit = state.habits.find(h => h.id === habitId);
+    if (habit) {
+      habit.lastNote = '';
+      saveState();
+    }
+    if (inp) inp.focus();
+  };
+
+  window.openEditReminderModal = function(habitId) {
+    const h = state.habits.find(item => item.id === habitId);
+    if (!h) return;
+    editReminderHabitId = h.id;
+    document.getElementById('editReminderModalTitle').textContent = `⏰ 「${h.name}」提醒時間`;
+    document.getElementById('editReminderTimeInput').value = h.time || '08:30';
+    openModal('editReminderModal');
+  };
+
+  window.saveHabitReminder = function() {
+    if (!editReminderHabitId) return;
+    const h = state.habits.find(item => item.id === editReminderHabitId);
+    if (!h) return;
+    const val = (document.getElementById('editReminderTimeInput').value || '').trim();
+    if (!val) {
+      clearHabitReminder();
+      return;
+    }
+    h.time = val;
+    if (hasBridge) {
+      window.AndroidBridge.scheduleReminder(h.id, h.name, val);
+    }
+    editReminderHabitId = null;
+    saveState();
+    renderTodayHabits();
+    renderSettings();
+    closeModal('editReminderModal');
+    showToast(`已設定「${h.name}」每日 ${val} 提醒`);
+  };
+
+  window.clearHabitReminder = function() {
+    if (!editReminderHabitId) return;
+    const h = state.habits.find(item => item.id === editReminderHabitId);
+    if (!h) return;
+    h.time = '';
+    if (hasBridge) {
+      window.AndroidBridge.cancelReminder(h.id);
+    }
+    editReminderHabitId = null;
+    saveState();
+    renderTodayHabits();
+    renderSettings();
+    closeModal('editReminderModal');
+    showToast(`已關閉「${h.name}」提醒`);
   };
 
   window.doCheckIn = function(habitId, type) {
     const habit = state.habits.find(h => h.id === habitId);
     if (!habit) return;
     const inp = document.getElementById(`note_${habitId}`);
-    const note = inp ? inp.value.trim().slice(0, 10) : '';
+    const note = inp ? inp.value.trim().slice(0, 10) : (habit.lastNote || '');
+    habit.lastNote = note;
     const now = new Date();
     const log = {
       id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
@@ -2714,7 +3038,8 @@
       time: time,
       themeId: selectedThemeId,
       customPhoto: pendingCustomPhoto || '',
-      customPhotoId: pendingCustomPhoto ? (pendingCustomPhotoId || '') : ''
+      customPhotoId: pendingCustomPhoto ? (pendingCustomPhotoId || '') : '',
+      lastNote: ''
     };
     state.habits.push(habit);
     if (hasBridge && time) {

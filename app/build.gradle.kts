@@ -11,8 +11,8 @@ android {
         applicationId = "com.manman.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 28
-        versionName = "2.5.8"
+        versionCode = 29
+        versionName = "2.5.9"
     }
 
     buildTypes {
