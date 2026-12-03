@@ -29,6 +29,22 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".HabitWidgetConfigActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ManMan.Dialog">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".WidgetMemoActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:theme="@style/Theme.ManMan.Dialog" />
+
         <service
             android:name=".StepCounterService"
             android:enabled="true"
@@ -49,8 +65,10 @@
             </intent-filter>
         </receiver>
 
+        <!-- 美化版今日步數小工具 -->
         <receiver
             android:name=".StepWidgetProvider"
+            android:label="慢漫 · 今日步數"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -58,6 +76,22 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/step_widget_info" />
+        </receiver>
+
+        <!-- 4×2 滿版插畫習慣快速打卡小工具 -->
+        <receiver
+            android:name=".HabitWidgetProvider"
+            android:label="慢漫 · 習慣打卡 (4×2)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.manman.app.WIDGET_ACTION_CHECKIN_STD" />
+                <action android:name="com.manman.app.WIDGET_ACTION_CHECKIN_MICRO" />
+                <action android:name="com.manman.app.WIDGET_ACTION_SWITCH_HABIT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/habit_widget_info" />
         </receiver>
 
     </application>

@@ -78,6 +78,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val widgetCheckInReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            pullWidgetCheckInsIntoWeb()
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -103,6 +109,7 @@ class MainActivity : AppCompatActivity() {
                     super.onPageFinished(view, url)
                     pushStepsToWeb(StepPrefs.getTodaySteps(this@MainActivity))
                     pushNotifStateToWeb(StepPrefs.isNotifEnabled(this@MainActivity))
+                    pullWidgetCheckInsIntoWeb()
                 }
             }
             webChromeClient = object : WebChromeClient() {
@@ -150,20 +157,30 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        val filter = IntentFilter(StepCounterService.ACTION_STEPS_UPDATED)
         ContextCompat.registerReceiver(
             this,
             stepUpdateReceiver,
-            filter,
+            IntentFilter(StepCounterService.ACTION_STEPS_UPDATED),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        ContextCompat.registerReceiver(
+            this,
+            widgetCheckInReceiver,
+            IntentFilter(HabitPrefs.ACTION_WIDGET_CHECKIN),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
         pushStepsToWeb(StepPrefs.getTodaySteps(this))
+        pullWidgetCheckInsIntoWeb()
     }
 
     override fun onStop() {
         super.onStop()
         try {
             unregisterReceiver(stepUpdateReceiver)
+        } catch (_: Exception) {
+        }
+        try {
+            unregisterReceiver(widgetCheckInReceiver)
         } catch (_: Exception) {
         }
     }
@@ -180,6 +197,14 @@ class MainActivity : AppCompatActivity() {
         runOnUiThread {
             if (::webView.isInitialized) {
                 webView.evaluateJavascript("window.onNativeNotifUpdated && window.onNativeNotifUpdated($enabled);", null)
+            }
+        }
+    }
+
+    private fun pullWidgetCheckInsIntoWeb() {
+        runOnUiThread {
+            if (::webView.isInitialized) {
+                webView.evaluateJavascript("window.onNativeWidgetSync && window.onNativeWidgetSync();", null)
             }
         }
     }
@@ -283,14 +308,36 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun requestProPurchase(plan: String) {
-            // Google Play Billing 串接預留接口（上架前於測試版先即時啟用 Pro 供體驗）
-            // plan: "monthly" (NT$60/月) 或 "yearly" (NT$600/年，省 17%)
             StepPrefs.setPro(this@MainActivity, true)
             runOnUiThread {
                 val label = if (plan == "yearly") "年訂閱 NT$600（省 17%）" else "月訂閱 NT$60"
                 Toast.makeText(this@MainActivity, "已啟用慢漫 Pro（測試模式：$label）", Toast.LENGTH_SHORT).show()
                 webView.evaluateJavascript("window.onNativeProUpdated && window.onNativeProUpdated(true);", null)
             }
+        }
+
+        @JavascriptInterface
+        fun syncHabitsForWidget(payloadJson: String) {
+            HabitPrefs.syncFromWeb(this@MainActivity, payloadJson)
+            HabitWidgetProvider.refreshAll(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun consumePendingWidgetLogs(): String {
+            return HabitPrefs.consumePendingWidgetLogs(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun saveHabitPhoto(photoId: String, dataUrl: String): Boolean {
+            val ok = HabitPrefs.savePhotoDataUrl(this@MainActivity, photoId, dataUrl)
+            if (ok) HabitWidgetProvider.refreshAll(this@MainActivity)
+            return ok
+        }
+
+        @JavascriptInterface
+        fun deleteHabitPhoto(photoId: String) {
+            HabitPrefs.deletePhoto(this@MainActivity, photoId)
+            HabitWidgetProvider.refreshAll(this@MainActivity)
         }
 
         @JavascriptInterface

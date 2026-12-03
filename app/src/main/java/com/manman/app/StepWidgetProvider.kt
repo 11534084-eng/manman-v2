@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
 import java.text.NumberFormat
 import java.util.Locale
@@ -42,16 +43,23 @@ class StepWidgetProvider : AppWidgetProvider() {
             val formattedSteps = NumberFormat.getNumberInstance(Locale.US).format(steps)
 
             val views = RemoteViews(context.packageName, R.layout.widget_steps)
-            views.setTextViewText(R.id.widget_steps_value, "$formattedSteps 步")
+            views.setTextViewText(R.id.widget_steps_value, formattedSteps)
 
-            val subText = if (goal > 0) {
+            if (goal > 0) {
                 val pct = ((steps.toFloat() / goal.toFloat()) * 100f).toInt().coerceAtMost(999)
                 val formattedGoal = NumberFormat.getNumberInstance(Locale.US).format(goal)
-                "目標 $formattedGoal 步 · 已達 $pct%"
+                views.setTextViewText(
+                    R.id.widget_step_badge,
+                    if (pct >= 100) "已達成 ✨" else "已達 $pct%"
+                )
+                views.setViewVisibility(R.id.widget_step_progress, View.VISIBLE)
+                views.setProgressBar(R.id.widget_step_progress, 100, pct.coerceIn(0, 100), false)
+                views.setTextViewText(R.id.widget_goal_text, "目標 $formattedGoal 步 · 照自己的步調慢慢走")
             } else {
-                "照自己的步調慢慢走"
+                views.setTextViewText(R.id.widget_step_badge, "慢步中")
+                views.setViewVisibility(R.id.widget_step_progress, View.GONE)
+                views.setTextViewText(R.id.widget_goal_text, "照自己的步調慢慢走")
             }
-            views.setTextViewText(R.id.widget_goal_text, subText)
 
             val launchIntent = Intent(context, MainActivity::class.java)
             val pendingIntent = PendingIntent.getActivity(

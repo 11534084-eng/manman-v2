@@ -5,4 +5,11 @@
         <item name="android:navigationBarColor">#FFFFFF</item>
         <item name="android:windowBackground">#F7F3EC</item>
     </style>
+
+    <style name="Theme.ManMan.Dialog" parent="Theme.AppCompat.Light.Dialog">
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+    </style>
 </resources>

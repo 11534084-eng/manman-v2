@@ -1,33 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#F5F8F3"
+    android:layout_width="320dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/widget_dialog_card_bg"
     android:orientation="vertical"
     android:padding="20dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="選擇要放在桌面的習慣"
-        android:textColor="#1F3A2B"
-        android:textSize="20sp"
+        android:text="🌿 選擇桌面打卡習慣 (4×2)"
+        android:textColor="#2C352B"
+        android:textSize="17sp"
         android:textStyle="bold" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:layout_marginBottom="14dp"
-        android:text="支援同時在桌面放置多個不同習慣的 4×2 小工具"
-        android:textColor="#5C7062"
-        android:textSize="13sp" />
+        android:text="加入桌面後，也可隨時點右上角 ⇄ 切換習慣"
+        android:textColor="#6D7368"
+        android:textSize="12sp" />
 
     <ListView
-        android:id="@+id/list_habits"
+        android:id="@+id/config_habit_list"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:divider="#DCE7DC"
+        android:layout_height="220dp"
+        android:layout_marginTop="12dp"
+        android:divider="#EAE2D5"
         android:dividerHeight="1dp" />
+
+    <TextView
+        android:id="@+id/config_cancel_btn"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/widget_dialog_input_bg"
+        android:gravity="center"
+        android:text="取消"
+        android:textColor="#6D7368"
+        android:textSize="14sp"
+        android:textStyle="bold" />
 </LinearLayout>

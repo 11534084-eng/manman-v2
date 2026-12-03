@@ -29,6 +29,7 @@ class BootReceiver : BroadcastReceiver() {
                 }
             }
             StepWidgetProvider.refreshAll(context)
+            HabitWidgetProvider.refreshAll(context)
         }
     }
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>慢漫 v2.5</title>
+<title>慢漫 v2.5.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
@@ -644,15 +644,39 @@
   }
 
   /* Log List & Pagination */
+  .log-hint-bar {
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: var(--card-soft);
+    border: 1px solid #EFEAE0;
+    border-radius: 10px;
+    padding: 5px 10px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
   .log-item {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
-    padding: 11px 0;
+    padding: 11px 8px;
+    margin: 0 -8px;
     border-bottom: 1px solid #F0EAE0;
+    border-radius: 12px;
+    transition: background-color 0.16s ease, transform 0.16s ease;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: pointer;
   }
   .log-item:last-child { border-bottom: none; }
+  .log-item.pressing {
+    background-color: #FFF2F0;
+    transform: scale(0.985);
+  }
 
   .log-left { flex: 1; min-width: 0; }
   .log-top-line {
@@ -974,6 +998,95 @@
   .plan-price { font-size: 22px; font-weight: 800; color: var(--ink); margin: 4px 0 2px; }
   .plan-sub { font-size: 11px; color: var(--ink-muted); }
 
+  /* PDF Export Selector */
+  .pdf-options-box {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .pdf-opt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .pdf-opt-sub-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 10px 0 6px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-sub);
+  }
+  .pdf-check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .pdf-check-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink-sub);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pdf-check-chip input {
+    accent-color: var(--sage);
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    cursor: pointer;
+  }
+  .pdf-check-chip.checked {
+    border-color: var(--sage);
+    background: var(--sage-soft);
+    color: var(--sage);
+  }
+  .pdf-link-btn {
+    border: none;
+    background: transparent;
+    color: var(--sage);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+
+  /* Delete Log Confirm Modal Preview */
+  .delete-preview-box {
+    background: #FFF7F5;
+    border: 1px solid #F2D2CD;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin: 10px 0 14px;
+  }
+  .btn-danger {
+    border: none;
+    border-radius: 14px;
+    padding: 11px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--seal);
+    color: #FFFFFF;
+    cursor: pointer;
+  }
+  .btn-danger:active { opacity: 0.9; }
+
   /* PDF A4 Preview */
   .pdf-sheet {
     background: #FFFFFF;
@@ -1030,8 +1143,9 @@
   }
 
   @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body { overflow: visible; background: #FFFFFF; }
-    .app-shell, .bottom-nav, .toast, #proModal, #goalModal { display: none !important; }
+    .app-shell, .bottom-nav, .toast, #proModal, #goalModal, #deleteLogModal { display: none !important; }
     #pdfModal {
       position: static !important;
       display: block !important;
@@ -1046,6 +1160,105 @@
     }
     .no-print { display: none !important; }
   }
+
+  /* v6: Scenic illustration theme chips & Saved Photos Library */
+  .theme-chip {
+    overflow: hidden;
+  }
+  .theme-chip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(16,24,18,0.12) 0%, rgba(16,24,18,0.52) 100%);
+    pointer-events: none;
+  }
+  .theme-chip.photo-chip:not(.has-photo)::before {
+    display: none;
+  }
+  .theme-chip > * {
+    position: relative;
+    z-index: 1;
+  }
+  .saved-photos-box {
+    margin-top: 10px;
+    padding: 10px 11px;
+    border-radius: 14px;
+    background: #FBF8F2;
+    border: 1px solid var(--border);
+  }
+  .saved-photos-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-sub);
+    margin-bottom: 8px;
+  }
+  .saved-photos-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .saved-photo-item {
+    position: relative;
+    flex: 0 0 76px;
+    height: 52px;
+    border-radius: 11px;
+    background-size: cover;
+    background-position: center;
+    border: 2px solid transparent;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .saved-photo-item.selected {
+    border-color: var(--sage);
+    box-shadow: 0 0 0 2px #FFFFFF inset, 0 3px 8px rgba(47,107,79,0.28);
+  }
+  .saved-photo-del {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    border: 1.5px solid #FFFFFF;
+    background: rgba(36, 44, 38, 0.82);
+    color: #FFFFFF;
+    font-size: 10px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .manage-dot {
+    background-size: cover !important;
+    background-position: center !important;
+  }
+  .manage-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .bg-edit-btn {
+    border: 1px solid #D9D1C3;
+    background: #FBF8F2;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 6px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .bg-edit-btn:active {
+    background: #EDE7DC;
+  }
+
 </style>
 </head>
 <body>
@@ -1054,7 +1267,7 @@
   <header class="top-header">
     <div class="brand-wrap">
       <div class="brand-title">慢漫</div>
-      <span class="brand-ver">v2.5</span>
+      <span class="brand-ver">v2.5.6</span>
     </div>
     <div class="header-right">
       <button id="proStatusPill" class="pro-pill free" onclick="openProModal()">免費版 · 升級 Pro</button>
@@ -1157,6 +1370,10 @@
             <div class="card-title">📝 打卡時間與備註明細</div>
             <span id="logTotalBadge" style="font-size:12px; color:var(--ink-muted);">共 0 筆</span>
           </div>
+          <div class="log-hint-bar">
+            <span>💡 長按任一筆紀錄可刪除誤打卡</span>
+            <span>最新優先</span>
+          </div>
           <div id="logListContainer"></div>
           <div id="paginationRow" class="pagination-row" style="display:none;">
             <button id="prevPageBtn" class="page-btn" onclick="changeLogPage(-1)">上一頁</button>
@@ -1183,6 +1400,13 @@
 
           <label class="field-label">卡片背景插畫 / 相簿底圖</label>
           <div id="themeGrid" class="theme-grid"></div>
+          <div id="savedPhotosBox" class="saved-photos-box" style="display:none;">
+            <div class="saved-photos-header">
+              <span>🖼️ 已儲存相簿底圖（點選即可重複套用）</span>
+              <span id="savedPhotosCount" style="color:var(--sage);">0 / 12</span>
+            </div>
+            <div id="savedPhotosStrip" class="saved-photos-strip"></div>
+          </div>
           <input id="customPhotoInput" type="file" accept="image/*" style="display:none;" onchange="handlePhotoFileSelected(event)" />
 
           <button class="add-habit-btn" onclick="addHabit()">＋ 加入習慣</button>
@@ -1317,10 +1541,81 @@
       <div class="modal-title">📄 慢漫足跡 PDF 報表</div>
       <button class="close-btn" onclick="closeModal('pdfModal')">✕</button>
     </div>
+    <div class="pdf-options-box no-print">
+      <div class="pdf-opt-header">
+        <span>勾選要匯出的報表內容</span>
+        <button class="pdf-link-btn" onclick="toggleAllPdfSections()">全選內容</button>
+      </div>
+      <div class="pdf-check-group">
+        <label id="lblPdfSteps" class="pdf-check-chip checked">
+          <input type="checkbox" id="pdfOptSteps" checked onchange="onPdfOptionsChange()" />
+          <span>👟 每日步數</span>
+        </label>
+        <label id="lblPdfHeatmap" class="pdf-check-chip checked">
+          <input type="checkbox" id="pdfOptHeatmap" checked onchange="onPdfOptionsChange()" />
+          <span>🟩 90 日熱力圖</span>
+        </label>
+        <label id="lblPdfLogs" class="pdf-check-chip checked">
+          <input type="checkbox" id="pdfOptLogs" checked onchange="onPdfOptionsChange()" />
+          <span>📝 打卡與備註明細</span>
+        </label>
+      </div>
+      <div id="pdfHabitScopeWrap">
+        <div class="pdf-opt-sub-header">
+          <span>勾選要匯出的習慣項目</span>
+          <button class="pdf-link-btn" id="pdfToggleAllHabitsBtn" onclick="toggleAllPdfHabits()">全選／取消</button>
+        </div>
+        <div id="pdfHabitChecks" class="pdf-check-group"></div>
+      </div>
+    </div>
     <div id="pdfContentArea" class="pdf-sheet"></div>
-    <button class="add-habit-btn no-print" style="margin-top:0;" onclick="triggerExportPdf()">
+    <button id="exportPdfBtn" class="add-habit-btn no-print" style="margin-top:0;" onclick="triggerExportPdf()">
       🖨️ 儲存 / 列印 A4 PDF 報表
     </button>
+  </div>
+</div>
+
+<!-- 刪除誤打卡確認彈窗 -->
+<div id="deleteLogModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'deleteLogModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">🗑️ 刪除這筆打卡紀錄？</div>
+      <button class="close-btn" onclick="closeModal('deleteLogModal')">✕</button>
+    </div>
+    <p style="margin:0; font-size:13px; color:var(--ink-sub); line-height:1.5;">
+      不小心多按或誤打卡沒關係，確認後會立即移除這筆紀錄並同步更新熱力圖與今日次數。
+    </p>
+    <div id="deleteLogPreview" class="delete-preview-box"></div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <button class="btn-micro" onclick="closeModal('deleteLogModal')">保留紀錄</button>
+      <button class="btn-danger" onclick="confirmDeleteLog()">確認刪除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 更換習慣底圖彈窗 (v6) -->
+<div id="editBgModal" class="modal-backdrop" onclick="closeModalOnBackdrop(event, 'editBgModal')">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="editBgModalTitle">🎨 更換卡片底圖</div>
+      <button class="close-btn" onclick="closeModal('editBgModal')">✕</button>
+    </div>
+    <p style="margin:0 0 10px; font-size:13px; color:var(--ink-sub);">
+      可套用 7 款內建風景插畫、已儲存的相簿圖片，或重新上傳新圖片（會即時同步至 4×2 桌面打卡小工具）。
+    </p>
+    <div id="editBgThemeGrid" class="theme-grid"></div>
+    <div id="editBgSavedBox" class="saved-photos-box" style="display:none;">
+      <div class="saved-photos-header">
+        <span>🖼️ 已儲存相簿底圖</span>
+        <span id="editBgSavedCount" style="color:var(--sage);">0 / 12</span>
+      </div>
+      <div id="editBgSavedStrip" class="saved-photos-strip"></div>
+    </div>
+    <input id="editBgPhotoInput" type="file" accept="image/*" style="display:none;" onchange="handleEditBgPhotoSelected(event)" />
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+      <button class="btn-micro" onclick="closeModal('editBgModal')">取消</button>
+      <button class="btn-std" onclick="saveEditHabitBg()">套用底圖</button>
+    </div>
   </div>
 </div>
 
@@ -1342,49 +1637,57 @@
     '不必一次做到完美，願意開始的那一秒就已經閃閃發亮。'
   ];
 
-  // 7 款鮮明且容易區分的內建插畫主題
+  // 7 款多層次風景插畫圖片主題 (v6)
+  const MAX_SAVED_PHOTOS = 12;
   const THEMES = [
     {
       id: 'dawn',
       name: '晨光微風',
       emoji: '🌅',
-      bg: 'linear-gradient(135deg, #FF7E5F 0%, #FEB47B 100%)'
+      img: 'themes/dawn.png',
+      bg: "url('themes/dawn.png') center/cover no-repeat, linear-gradient(135deg, #FF7E5F 0%, #FEB47B 100%)"
     },
     {
       id: 'forest',
       name: '森林慢步',
       emoji: '🌲',
-      bg: 'linear-gradient(135deg, #11998E 0%, #38EF7D 100%)'
+      img: 'themes/forest.png',
+      bg: "url('themes/forest.png') center/cover no-repeat, linear-gradient(135deg, #11998E 0%, #38EF7D 100%)"
     },
     {
       id: 'tea',
       name: '靜心茶席',
       emoji: '🍵',
-      bg: 'linear-gradient(135deg, #6A994E 0%, #A7C957 100%)'
+      img: 'themes/tea.png',
+      bg: "url('themes/tea.png') center/cover no-repeat, linear-gradient(135deg, #6A994E 0%, #A7C957 100%)"
     },
     {
       id: 'ocean',
       name: '海潮呼吸',
       emoji: '🌊',
-      bg: 'linear-gradient(135deg, #0077B6 0%, #00B4D8 100%)'
+      img: 'themes/ocean.png',
+      bg: "url('themes/ocean.png') center/cover no-repeat, linear-gradient(135deg, #0077B6 0%, #00B4D8 100%)"
     },
     {
       id: 'sun',
       name: '暖陽閱讀',
       emoji: '☀️',
-      bg: 'linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)'
+      img: 'themes/sun.png',
+      bg: "url('themes/sun.png') center/cover no-repeat, linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%)"
     },
     {
       id: 'night',
       name: '星夜書寫',
       emoji: '🌙',
-      bg: 'linear-gradient(135deg, #4338CA 0%, #7C3AED 100%)'
+      img: 'themes/night.png',
+      bg: "url('themes/night.png') center/cover no-repeat, linear-gradient(135deg, #4338CA 0%, #7C3AED 100%)"
     },
     {
       id: 'sakura',
       name: '山嵐花開',
       emoji: '🌸',
-      bg: 'linear-gradient(135deg, #EC4899 0%, #F472B6 100%)'
+      img: 'themes/sakura.png',
+      bg: "url('themes/sakura.png') center/cover no-repeat, linear-gradient(135deg, #EC4899 0%, #F472B6 100%)"
     }
   ];
 
@@ -1427,7 +1730,8 @@
       todaySteps: hasBridge ? Number(window.AndroidBridge.getTodaySteps() || 0) : 0,
       stepHistory: { [today]: hasBridge ? Number(window.AndroidBridge.getTodaySteps() || 0) : 0 },
       habits: [h1, h2, h3],
-      logs: []
+      logs: [],
+      savedPhotos: []
     };
   }
 
@@ -1449,10 +1753,31 @@
           parsed.stepHistory = Object.assign({}, parsed.stepHistory, nativeHist);
         } catch (_) {}
       }
+      if (!Array.isArray(parsed.savedPhotos)) parsed.savedPhotos = [];
+      // 自動遷移舊版習慣已上傳的底圖進圖片庫
+      parsed.habits.forEach(h => {
+        if (h.customPhoto && !h.customPhotoId) {
+          let existing = parsed.savedPhotos.find(p => p.dataUrl === h.customPhoto);
+          if (!existing) {
+            existing = {
+              id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              dataUrl: h.customPhoto,
+              createdAt: Date.now()
+            };
+            parsed.savedPhotos.unshift(existing);
+          }
+          h.customPhotoId = existing.id;
+        }
+      });
+      if (parsed.savedPhotos.length > MAX_SAVED_PHOTOS) {
+        parsed.savedPhotos = parsed.savedPhotos.slice(0, MAX_SAVED_PHOTOS);
+      }
       parsed.stepHistory[getTodayKey()] = parsed.todaySteps || 0;
       return parsed;
     } catch (_) {
-      return buildInitialState();
+      const init = buildInitialState();
+      init.savedPhotos = [];
+      return init;
     }
   }
 
@@ -1460,16 +1785,88 @@
   let currentPage = 0;
   let selectedThemeId = THEMES[0].id;
   let pendingCustomPhoto = '';
+  let pendingCustomPhotoId = '';
+  let editBgHabitId = null;
+  let editBgThemeId = THEMES[0].id;
+  let editBgPhoto = '';
+  let editBgPhotoId = '';
   let selectedFilterHabit = 'ALL';
   let selectedHeatmapDate = '';
   let currentLogPage = 1;
   let selectedPlan = 'yearly';
+  let pendingDeleteLogId = null;
+  let pdfOptions = { steps: true, heatmap: true, logs: true };
+  let pdfSelectedHabitIds = new Set();
+
+  function syncHabitsToNativeWidget() {
+    if (!hasBridge || typeof window.AndroidBridge.syncHabitsForWidget !== 'function') return;
+    try {
+      const today = getTodayKey();
+      const todayCounts = {};
+      state.logs.forEach(l => {
+        if (l.date === today && l.habitId) {
+          todayCounts[l.habitId] = (todayCounts[l.habitId] || 0) + 1;
+        }
+      });
+      const payload = {
+        date: today,
+        habits: state.habits.map(h => ({
+          id: h.id,
+          name: h.name,
+          themeId: h.themeId || 'dawn',
+          photoId: h.customPhoto ? (h.customPhotoId || '') : ''
+        })),
+        todayCounts: todayCounts
+      };
+      window.AndroidBridge.syncHabitsForWidget(JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function syncSavedPhotosToNative() {
+    if (!hasBridge || typeof window.AndroidBridge.saveHabitPhoto !== 'function') return;
+    try {
+      (state.savedPhotos || []).forEach(p => {
+        if (p && p.id && p.dataUrl) {
+          window.AndroidBridge.saveHabitPhoto(p.id, p.dataUrl);
+        }
+      });
+    } catch (_) {}
+  }
+
+  function pullPendingWidgetLogs(silent) {
+    if (!hasBridge || typeof window.AndroidBridge.consumePendingWidgetLogs !== 'function') return false;
+    try {
+      const raw = window.AndroidBridge.consumePendingWidgetLogs();
+      if (!raw || raw === '[]') return false;
+      const incoming = JSON.parse(raw);
+      if (!Array.isArray(incoming) || incoming.length === 0) return false;
+      const existingIds = new Set(state.logs.map(l => l.id));
+      let added = 0;
+      incoming.forEach(log => {
+        if (log && log.id && !existingIds.has(log.id)) {
+          state.logs.unshift(log);
+          existingIds.add(log.id);
+          added++;
+        }
+      });
+      if (added > 0) {
+        saveState();
+        if (!silent) {
+          renderTodayHabits();
+          renderFootprint();
+        }
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
 
   function saveState() {
     state.stepHistory[getTodayKey()] = state.todaySteps || 0;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (_) {}
+    syncHabitsToNativeWidget();
   }
 
   let toastTimer = null;
@@ -1504,10 +1901,10 @@
 
   function getHabitBannerStyle(habit) {
     if (habit.customPhoto) {
-      return `background-image: url('${habit.customPhoto}');`;
+      return `background-image: url('${habit.customPhoto}'); background-size: cover; background-position: center;`;
     }
     const theme = getThemeObj(habit.themeId);
-    return `background: ${theme.bg};`;
+    return `background: ${theme.bg}; background-size: cover; background-position: center;`;
   }
 
   // Native Callbacks
@@ -1531,8 +1928,12 @@
     closeModal('proModal');
   };
 
+  window.onNativeWidgetSync = function() {
+    pullPendingWidgetLogs(false);
+  };
+
   window.handleAndroidBack = function() {
-    const modals = ['pdfModal', 'proModal', 'goalModal'];
+    const modals = ['editBgModal', 'deleteLogModal', 'pdfModal', 'proModal', 'goalModal'];
     for (const id of modals) {
       if (document.getElementById(id).classList.contains('open')) {
         closeModal(id);
@@ -1914,7 +2315,7 @@
         : `<span class="log-tag std">✓ 標準完成</span>`;
       const noteHtml = l.note ? `<div class="log-note">「${escapeHtml(l.note)}」</div>` : '';
       return `
-        <div class="log-item">
+        <div class="log-item" data-log-id="${escapeHtml(l.id)}">
           <div class="log-left">
             <div class="log-top-line">
               <span class="log-habit">${escapeHtml(l.habitName)}</span>
@@ -1936,7 +2337,74 @@
     document.getElementById('nextPageBtn').disabled = currentLogPage >= totalPages;
   }
 
-  // Settings Tab
+  // Settings Tab & Saved Photo Library (v6)
+  function addPhotoToLibrary(dataUrl) {
+    if (!Array.isArray(state.savedPhotos)) state.savedPhotos = [];
+    const existing = state.savedPhotos.find(p => p.dataUrl === dataUrl);
+    if (existing) {
+      if (hasBridge && typeof window.AndroidBridge.saveHabitPhoto === 'function') {
+        window.AndroidBridge.saveHabitPhoto(existing.id, existing.dataUrl);
+      }
+      return existing;
+    }
+    const item = {
+      id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      dataUrl: dataUrl,
+      createdAt: Date.now()
+    };
+    state.savedPhotos.unshift(item);
+    if (state.savedPhotos.length > MAX_SAVED_PHOTOS) {
+      const removed = state.savedPhotos.pop();
+      if (removed && hasBridge && typeof window.AndroidBridge.deleteHabitPhoto === 'function') {
+        window.AndroidBridge.deleteHabitPhoto(removed.id);
+      }
+    }
+    if (hasBridge && typeof window.AndroidBridge.saveHabitPhoto === 'function') {
+      window.AndroidBridge.saveHabitPhoto(item.id, item.dataUrl);
+    }
+    saveState();
+    return item;
+  }
+
+  function compressImageFile(file, callback) {
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxW = 720;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        callback(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function renderSavedPhotosBar(boxId, countId, stripId, selectedPhotoId, onSelectFnName) {
+    const box = document.getElementById(boxId);
+    const photos = state.savedPhotos || [];
+    if (!box) return;
+    if (photos.length === 0) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'block';
+    document.getElementById(countId).textContent = `${photos.length} / ${MAX_SAVED_PHOTOS}`;
+    document.getElementById(stripId).innerHTML = photos.map(p => {
+      const sel = (selectedPhotoId && selectedPhotoId === p.id) ? ' selected' : '';
+      return `
+        <div class="saved-photo-item${sel}" style="background-image:url('${p.dataUrl}');" onclick="${onSelectFnName}('${p.id}')">
+          <button class="saved-photo-del" title="移除此底圖" onclick="removeSavedPhoto(event, '${p.id}')">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderThemePicker() {
     const grid = document.getElementById('themeGrid');
     let html = THEMES.map(t => {
@@ -1951,7 +2419,7 @@
 
     const photoSel = pendingCustomPhoto ? ' selected has-photo' : '';
     const photoStyle = pendingCustomPhoto ? `background-image:url('${pendingCustomPhoto}');` : '';
-    const photoLabel = state.isPro ? (pendingCustomPhoto ? '已選照片' : '相簿圖片') : '相簿 🔒';
+    const photoLabel = state.isPro ? (pendingCustomPhoto ? '已選照片' : '上傳相簿') : '相簿 🔒';
     html += `
       <div class="theme-chip photo-chip${photoSel}" style="${photoStyle}" onclick="onClickCustomPhoto()">
         <span class="theme-emoji">🖼️</span>
@@ -1959,12 +2427,49 @@
       </div>
     `;
     grid.innerHTML = html;
+    renderSavedPhotosBar('savedPhotosBox', 'savedPhotosCount', 'savedPhotosStrip', pendingCustomPhotoId, 'selectSavedPhoto');
   }
 
   window.selectTheme = function(id) {
     selectedThemeId = id;
     pendingCustomPhoto = '';
+    pendingCustomPhotoId = '';
     renderThemePicker();
+  };
+
+  window.selectSavedPhoto = function(photoId) {
+    if (!state.isPro) {
+      openProModal('自訂相簿底圖為「慢漫 Pro」專屬功能，升級即可隨時套用已儲存的相簿照片。');
+      return;
+    }
+    const found = (state.savedPhotos || []).find(p => p.id === photoId);
+    if (!found) return;
+    pendingCustomPhoto = found.dataUrl;
+    pendingCustomPhotoId = found.id;
+    renderThemePicker();
+    showToast('已套用已儲存的相簿底圖');
+  };
+
+  window.removeSavedPhoto = function(e, photoId) {
+    if (e) e.stopPropagation();
+    const idx = (state.savedPhotos || []).findIndex(p => p.id === photoId);
+    if (idx === -1) return;
+    state.savedPhotos.splice(idx, 1);
+    if (pendingCustomPhotoId === photoId) {
+      pendingCustomPhoto = '';
+      pendingCustomPhotoId = '';
+    }
+    if (editBgPhotoId === photoId) {
+      editBgPhoto = '';
+      editBgPhotoId = '';
+    }
+    if (hasBridge && typeof window.AndroidBridge.deleteHabitPhoto === 'function') {
+      window.AndroidBridge.deleteHabitPhoto(photoId);
+    }
+    saveState();
+    renderThemePicker();
+    if (editBgHabitId) renderEditBgModal();
+    showToast('已從圖片庫移除該底圖');
   };
 
   window.onClickCustomPhoto = function() {
@@ -1978,26 +2483,110 @@
   window.handlePhotoFileSelected = function(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      const img = new Image();
-      img.onload = function() {
-        // Compress slightly so localStorage stays fast and spacious
-        const canvas = document.createElement('canvas');
-        const maxW = 720;
-        const scale = Math.min(1, maxW / img.width);
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        pendingCustomPhoto = canvas.toDataURL('image/jpeg', 0.78);
-        renderThemePicker();
-        showToast('已套用相簿底圖預覽');
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
+    compressImageFile(file, function(dataUrl) {
+      const saved = addPhotoToLibrary(dataUrl);
+      pendingCustomPhoto = saved.dataUrl;
+      pendingCustomPhotoId = saved.id;
+      renderThemePicker();
+      showToast('已自動儲存至圖片庫並套用預覽');
+    });
     e.target.value = '';
+  };
+
+  // Edit existing habit background modal
+  window.openEditHabitBg = function(habitId) {
+    const h = state.habits.find(item => item.id === habitId);
+    if (!h) return;
+    editBgHabitId = h.id;
+    editBgThemeId = h.themeId || 'dawn';
+    editBgPhoto = h.customPhoto || '';
+    editBgPhotoId = h.customPhotoId || '';
+    document.getElementById('editBgModalTitle').textContent = `🎨 更換「${h.name}」底圖`;
+    renderEditBgModal();
+    openModal('editBgModal');
+  };
+
+  function renderEditBgModal() {
+    const grid = document.getElementById('editBgThemeGrid');
+    let html = THEMES.map(t => {
+      const sel = (!editBgPhoto && editBgThemeId === t.id) ? ' selected' : '';
+      return `
+        <div class="theme-chip${sel}" style="background:${t.bg};" onclick="selectEditBgTheme('${t.id}')">
+          <span class="theme-emoji">${t.emoji}</span>
+          <span>${t.name}</span>
+        </div>
+      `;
+    }).join('');
+    const photoSel = editBgPhoto ? ' selected has-photo' : '';
+    const photoStyle = editBgPhoto ? `background-image:url('${editBgPhoto}');` : '';
+    const photoLabel = state.isPro ? (editBgPhoto ? '已選照片' : '上傳新圖') : '相簿 🔒';
+    html += `
+      <div class="theme-chip photo-chip${photoSel}" style="${photoStyle}" onclick="onClickEditBgPhoto()">
+        <span class="theme-emoji">🖼️</span>
+        <span>${photoLabel}</span>
+      </div>
+    `;
+    grid.innerHTML = html;
+    renderSavedPhotosBar('editBgSavedBox', 'editBgSavedCount', 'editBgSavedStrip', editBgPhotoId, 'selectEditBgSavedPhoto');
+  }
+
+  window.selectEditBgTheme = function(id) {
+    editBgThemeId = id;
+    editBgPhoto = '';
+    editBgPhotoId = '';
+    renderEditBgModal();
+  };
+
+  window.selectEditBgSavedPhoto = function(photoId) {
+    if (!state.isPro) {
+      openProModal('自訂相簿底圖為「慢漫 Pro」專屬功能，升級即可隨時套用已儲存的相簿照片。');
+      return;
+    }
+    const found = (state.savedPhotos || []).find(p => p.id === photoId);
+    if (!found) return;
+    editBgPhoto = found.dataUrl;
+    editBgPhotoId = found.id;
+    renderEditBgModal();
+  };
+
+  window.onClickEditBgPhoto = function() {
+    if (!state.isPro) {
+      openProModal('自訂相簿底圖為「慢漫 Pro」專屬功能，升級即可從相簿上傳底圖。');
+      return;
+    }
+    document.getElementById('editBgPhotoInput').click();
+  };
+
+  window.handleEditBgPhotoSelected = function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    compressImageFile(file, function(dataUrl) {
+      const saved = addPhotoToLibrary(dataUrl);
+      editBgPhoto = saved.dataUrl;
+      editBgPhotoId = saved.id;
+      renderEditBgModal();
+      renderThemePicker();
+      showToast('已儲存新圖片並套用預覽');
+    });
+    e.target.value = '';
+  };
+
+  window.saveEditHabitBg = function() {
+    if (!editBgHabitId) return;
+    const h = state.habits.find(item => item.id === editBgHabitId);
+    if (!h) return;
+    h.themeId = editBgThemeId;
+    h.customPhoto = editBgPhoto || '';
+    h.customPhotoId = editBgPhoto ? (editBgPhotoId || '') : '';
+    if (h.customPhoto && h.customPhotoId && hasBridge && typeof window.AndroidBridge.saveHabitPhoto === 'function') {
+      window.AndroidBridge.saveHabitPhoto(h.customPhotoId, h.customPhoto);
+    }
+    editBgHabitId = null;
+    saveState();
+    renderTodayHabits();
+    renderSettings();
+    closeModal('editBgModal');
+    showToast(`已更新「${h.name}」的卡片與桌面小工具底圖`);
   };
 
   window.addHabit = function() {
@@ -2019,7 +2608,8 @@
       name: name,
       time: time,
       themeId: selectedThemeId,
-      customPhoto: pendingCustomPhoto || ''
+      customPhoto: pendingCustomPhoto || '',
+      customPhotoId: pendingCustomPhoto ? (pendingCustomPhotoId || '') : ''
     };
     state.habits.push(habit);
     if (hasBridge && time) {
@@ -2028,6 +2618,7 @@
     nameInput.value = '';
     timeInput.value = '';
     pendingCustomPhoto = '';
+    pendingCustomPhotoId = '';
     saveState();
     renderAll();
     showToast(`已新增習慣「${habit.name}」`);
@@ -2077,7 +2668,10 @@
             <div class="manage-name">${escapeHtml(h.name)}</div>
             <div class="manage-sub">${sub}</div>
           </div>
-          <button class="del-btn" onclick="deleteHabit('${h.id}')">刪除</button>
+          <div class="manage-actions">
+            <button class="bg-edit-btn" onclick="openEditHabitBg('${h.id}')">🎨 底圖</button>
+            <button class="del-btn" onclick="deleteHabit('${h.id}')">刪除</button>
+          </div>
         </div>
       `;
     }).join('');
@@ -2127,92 +2721,355 @@
     showToast(state.isPro ? '已切換為慢漫 Pro' : '已切換為免費版');
   };
 
-  // PDF Report (Pro)
-  window.handlePdfClick = function() {
-    if (!state.isPro) {
-      openProModal('匯出完整 A4 PDF 足跡報表（含每日步數、6 階熱力圖、時間與備註）為「慢漫 Pro」專屬功能。');
+  // Long-press on Footprint log items to delete accidental check-ins
+  (function initLogLongPress() {
+    const container = document.getElementById('logListContainer');
+    let pressTimer = null;
+    let pressingEl = null;
+    let startX = 0;
+    let startY = 0;
+
+    function cancelPress() {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+      if (pressingEl) {
+        pressingEl.classList.remove('pressing');
+        pressingEl = null;
+      }
+    }
+
+    function beginPress(target, x, y) {
+      cancelPress();
+      const item = target && target.closest ? target.closest('.log-item') : null;
+      if (!item) return;
+      const logId = item.getAttribute('data-log-id');
+      if (!logId) return;
+      pressingEl = item;
+      startX = x;
+      startY = y;
+      item.classList.add('pressing');
+      pressTimer = setTimeout(() => {
+        pressTimer = null;
+        if (pressingEl) pressingEl.classList.remove('pressing');
+        pressingEl = null;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(25); } catch (_) {}
+        }
+        openDeleteLogModal(logId);
+      }, 550);
+    }
+
+    function checkMove(x, y) {
+      if (!pressTimer) return;
+      if (Math.abs(x - startX) > 10 || Math.abs(y - startY) > 10) {
+        cancelPress();
+      }
+    }
+
+    container.addEventListener('touchstart', e => {
+      if (e.touches.length === 1) {
+        beginPress(e.target, e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    container.addEventListener('touchmove', e => {
+      if (e.touches.length === 1) {
+        checkMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    container.addEventListener('touchend', cancelPress, { passive: true });
+    container.addEventListener('touchcancel', cancelPress, { passive: true });
+
+    container.addEventListener('mousedown', e => {
+      if (e.button === 0) beginPress(e.target, e.clientX, e.clientY);
+    });
+    container.addEventListener('mousemove', e => checkMove(e.clientX, e.clientY));
+    container.addEventListener('mouseup', cancelPress);
+    container.addEventListener('mouseleave', cancelPress);
+
+    container.addEventListener('contextmenu', e => {
+      if (e.target && e.target.closest && e.target.closest('.log-item')) {
+        e.preventDefault();
+      }
+    });
+  })();
+
+  function openDeleteLogModal(logId) {
+    const log = state.logs.find(l => l.id === logId);
+    if (!log) return;
+    pendingDeleteLogId = log.id;
+    const isMicro = log.type === 'micro';
+    const tagHtml = isMicro
+      ? `<span class="log-tag micro">🌱 微完成</span>`
+      : `<span class="log-tag std">✓ 標準完成</span>`;
+    const noteHtml = log.note
+      ? `<div style="margin-top:6px; font-size:13px; color:var(--ink-sub);">備註：「${escapeHtml(log.note)}」</div>`
+      : '';
+    document.getElementById('deleteLogPreview').innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div class="log-top-line">
+          <span class="log-habit">${escapeHtml(log.habitName)}</span>
+          ${tagHtml}
+        </div>
+        <span style="font-size:12px; color:var(--ink-muted);">${escapeHtml(log.date)} ${escapeHtml(log.time || '--:--')}</span>
+      </div>
+      ${noteHtml}
+    `;
+    openModal('deleteLogModal');
+  }
+
+  window.confirmDeleteLog = function() {
+    if (!pendingDeleteLogId) return;
+    const idx = state.logs.findIndex(l => l.id === pendingDeleteLogId);
+    pendingDeleteLogId = null;
+    if (idx !== -1) {
+      state.logs.splice(idx, 1);
+      saveState();
+      renderTodayHabits();
+      renderFootprint();
+      showToast('已刪除該筆打卡紀錄');
+    }
+    closeModal('deleteLogModal');
+  };
+
+  // PDF Report (Pro) with Checkable Export Sections & Habit Scope
+  function getPdfAvailableHabitChoices() {
+    const choices = state.habits.map(h => ({ id: h.id, name: h.name }));
+    if (getOrphanedLogs().length > 0) {
+      choices.push({ id: '__ORPHAN__', name: '已刪除習慣紀錄' });
+    }
+    return choices;
+  }
+
+  function initPdfSelections() {
+    pdfOptions = { steps: true, heatmap: true, logs: true };
+    document.getElementById('pdfOptSteps').checked = true;
+    document.getElementById('pdfOptHeatmap').checked = true;
+    document.getElementById('pdfOptLogs').checked = true;
+
+    const choices = getPdfAvailableHabitChoices();
+    pdfSelectedHabitIds = new Set();
+    if (selectedFilterHabit !== 'ALL' && choices.some(c => c.id === selectedFilterHabit)) {
+      pdfSelectedHabitIds.add(selectedFilterHabit);
+    } else {
+      choices.forEach(c => pdfSelectedHabitIds.add(c.id));
+    }
+    renderPdfOptionControls();
+  }
+
+  function renderPdfOptionControls() {
+    document.getElementById('lblPdfSteps').classList.toggle('checked', !!pdfOptions.steps);
+    document.getElementById('lblPdfHeatmap').classList.toggle('checked', !!pdfOptions.heatmap);
+    document.getElementById('lblPdfLogs').classList.toggle('checked', !!pdfOptions.logs);
+
+    const choices = getPdfAvailableHabitChoices();
+    const scopeWrap = document.getElementById('pdfHabitScopeWrap');
+    const needHabitScope = pdfOptions.heatmap || pdfOptions.logs;
+
+    if (!needHabitScope || choices.length === 0) {
+      scopeWrap.style.display = 'none';
       return;
     }
+
+    scopeWrap.style.display = 'block';
+    const checksEl = document.getElementById('pdfHabitChecks');
+    checksEl.innerHTML = choices.map(c => {
+      const checked = pdfSelectedHabitIds.has(c.id);
+      return `
+        <label class="pdf-check-chip${checked ? ' checked' : ''}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePdfHabitChoice('${escapeHtml(c.id)}', this.checked)" />
+          <span>${escapeHtml(c.name)}</span>
+        </label>
+      `;
+    }).join('');
+  }
+
+  window.onPdfOptionsChange = function() {
+    pdfOptions.steps = document.getElementById('pdfOptSteps').checked;
+    pdfOptions.heatmap = document.getElementById('pdfOptHeatmap').checked;
+    pdfOptions.logs = document.getElementById('pdfOptLogs').checked;
+    renderPdfOptionControls();
+    buildPdfPreview();
+  };
+
+  window.toggleAllPdfSections = function() {
+    const allChecked = pdfOptions.steps && pdfOptions.heatmap && pdfOptions.logs;
+    const nextVal = !allChecked;
+    pdfOptions = { steps: nextVal, heatmap: nextVal, logs: nextVal };
+    document.getElementById('pdfOptSteps').checked = nextVal;
+    document.getElementById('pdfOptHeatmap').checked = nextVal;
+    document.getElementById('pdfOptLogs').checked = nextVal;
+    renderPdfOptionControls();
+    buildPdfPreview();
+  };
+
+  window.togglePdfHabitChoice = function(habitId, checked) {
+    if (checked) {
+      pdfSelectedHabitIds.add(habitId);
+    } else {
+      pdfSelectedHabitIds.delete(habitId);
+    }
+    renderPdfOptionControls();
+    buildPdfPreview();
+  };
+
+  window.toggleAllPdfHabits = function() {
+    const choices = getPdfAvailableHabitChoices();
+    const allSelected = choices.length > 0 && choices.every(c => pdfSelectedHabitIds.has(c.id));
+    pdfSelectedHabitIds = new Set();
+    if (!allSelected) {
+      choices.forEach(c => pdfSelectedHabitIds.add(c.id));
+    }
+    renderPdfOptionControls();
+    buildPdfPreview();
+  };
+
+  window.handlePdfClick = function() {
+    if (!state.isPro) {
+      openProModal('匯出完整 A4 PDF 足跡報表（可自選勾選每日步數、6 階熱力圖、打卡與備註明細）為「慢漫 Pro」專屬功能。');
+      return;
+    }
+    initPdfSelections();
     buildPdfPreview();
     openModal('pdfModal');
   };
 
+  function getPdfFilteredLogs() {
+    const activeIds = new Set(state.habits.map(h => h.id));
+    const includeOrphan = pdfSelectedHabitIds.has('__ORPHAN__');
+    const filtered = state.logs.filter(l => {
+      if (activeIds.has(l.habitId)) {
+        return pdfSelectedHabitIds.has(l.habitId);
+      }
+      return includeOrphan;
+    });
+    return sortLogsDesc(filtered);
+  }
+
   function buildPdfPreview() {
-    const logs = getFilteredLogs(); // strictly newest -> oldest
-    const days90 = build90DayCounts(logs);
-    const filterName = selectedFilterHabit === 'ALL'
-      ? '全部習慣'
-      : (state.habits.find(h => h.id === selectedFilterHabit)?.name || '全部習慣');
+    const area = document.getElementById('pdfContentArea');
+    const anySection = pdfOptions.steps || pdfOptions.heatmap || pdfOptions.logs;
 
-    // Daily step records strictly newest -> oldest
-    const stepEntries = Object.keys(state.stepHistory || {})
-      .sort((a, b) => b.localeCompare(a))
-      .slice(0, 30);
+    if (!anySection) {
+      area.innerHTML = `
+        <div style="text-align:center; padding:26px 12px; color:var(--ink-muted); font-size:13px;">
+          請於上方至少勾選一項要匯出的報表內容 📄
+        </div>
+      `;
+      return;
+    }
 
-    const stepRows = stepEntries.length > 0
-      ? stepEntries.map(d => {
-          const val = Number(state.stepHistory[d] || 0);
-          return `<tr><td>${escapeHtml(d)}</td><td style="font-weight:700; color:var(--sage);">${val.toLocaleString()} 步</td></tr>`;
-        }).join('')
-      : `<tr><td colspan="2" style="color:var(--ink-muted);">尚無步數紀錄</td></tr>`;
+    const choices = getPdfAvailableHabitChoices();
+    const selectedChoices = choices.filter(c => pdfSelectedHabitIds.has(c.id));
+    let scopeLabel = '未選取習慣';
+    if (choices.length === 0) {
+      scopeLabel = '僅步數紀錄';
+    } else if (selectedChoices.length === choices.length) {
+      scopeLabel = '全部習慣';
+    } else if (selectedChoices.length > 0) {
+      scopeLabel = selectedChoices.map(c => c.name).join('、');
+    }
 
-    const hmHtml = days90.map(d =>
-      `<div class="hm-cell hm-lv-${d.level}" style="cursor:default;"></div>`
-    ).join('');
+    const logs = getPdfFilteredLogs(); // strictly newest -> oldest
+    const selectedSectionsText = [
+      pdfOptions.steps ? '步數' : '',
+      pdfOptions.heatmap ? '熱力圖' : '',
+      pdfOptions.logs ? '打卡明細' : ''
+    ].filter(Boolean).join(' ＋ ');
 
-    const logRows = logs.length > 0
-      ? logs.slice(0, 60).map(l => {
-          const typeLabel = l.type === 'micro' ? '🌱 微完成' : '✓ 標準';
-          return `
-            <tr>
-              <td>${escapeHtml(l.date)} ${escapeHtml(l.time || '--:--')}</td>
-              <td>${escapeHtml(l.habitName)}</td>
-              <td>${typeLabel}</td>
-              <td>${escapeHtml(l.note || '—')}</td>
-            </tr>
-          `;
-        }).join('')
-      : `<tr><td colspan="4" style="color:var(--ink-muted);">尚無打卡明細</td></tr>`;
+    let sectionsHtml = '';
 
-    document.getElementById('pdfContentArea').innerHTML = `
+    if (pdfOptions.steps) {
+      const stepEntries = Object.keys(state.stepHistory || {})
+        .sort((a, b) => b.localeCompare(a))
+        .slice(0, 30);
+
+      const stepRows = stepEntries.length > 0
+        ? stepEntries.map(d => {
+            const val = Number(state.stepHistory[d] || 0);
+            return `<tr><td>${escapeHtml(d)}</td><td style="font-weight:700; color:var(--sage);">${val.toLocaleString()} 步</td></tr>`;
+          }).join('')
+        : `<tr><td colspan="2" style="color:var(--ink-muted);">尚無步數紀錄</td></tr>`;
+
+      sectionsHtml += `
+        <div class="pdf-section-title">👟 每日步數統計紀錄（由新到舊）</div>
+        <table class="pdf-table">
+          <thead><tr><th>日期</th><th>累積步數</th></tr></thead>
+          <tbody>${stepRows}</tbody>
+        </table>
+      `;
+    }
+
+    if (pdfOptions.heatmap) {
+      const days90 = build90DayCounts(logs);
+      const hmHtml = days90.map(d =>
+        `<div class="hm-cell hm-lv-${d.level}" style="cursor:default;"></div>`
+      ).join('');
+
+      sectionsHtml += `
+        <div class="pdf-section-title">🟩 近 90 日 6 階鮮明熱力圖</div>
+        <div class="heatmap-grid" style="margin-bottom:8px;">${hmHtml}</div>
+        <div class="hm-legend-card" style="margin-bottom:4px;">
+          <span>強度分級</span>
+          <div class="hm-legend-items">
+            <span class="hm-legend-item"><span class="hm-swatch hm-lv-0"></span>0</span>
+            <span class="hm-legend-item"><span class="hm-swatch hm-lv-1"></span>1</span>
+            <span class="hm-legend-item"><span class="hm-swatch hm-lv-2"></span>2</span>
+            <span class="hm-legend-item"><span class="hm-swatch hm-lv-3"></span>3</span>
+            <span class="hm-legend-item"><span class="hm-swatch hm-lv-4"></span>4</span>
+            <span class="hm-legend-item"><span class="hm-swatch hm-lv-5"></span>5</span>
+            <span class="hm-legend-item"><span class="hm-swatch hm-lv-6"></span>6+</span>
+          </div>
+        </div>
+      `;
+    }
+
+    if (pdfOptions.logs) {
+      const logRows = logs.length > 0
+        ? logs.slice(0, 60).map(l => {
+            const typeLabel = l.type === 'micro' ? '🌱 微完成' : '✓ 標準';
+            return `
+              <tr>
+                <td>${escapeHtml(l.date)} ${escapeHtml(l.time || '--:--')}</td>
+                <td>${escapeHtml(l.habitName)}</td>
+                <td>${typeLabel}</td>
+                <td>${escapeHtml(l.note || '—')}</td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="4" style="color:var(--ink-muted);">所選範圍尚無打卡明細</td></tr>`;
+
+      sectionsHtml += `
+        <div class="pdf-section-title">📝 每日打卡時間與備註明細（由新到舊）</div>
+        <table class="pdf-table">
+          <thead><tr><th>日期與時間</th><th>習慣</th><th>類型</th><th>備註</th></tr></thead>
+          <tbody>${logRows}</tbody>
+        </table>
+      `;
+    }
+
+    const subMeta = (pdfOptions.heatmap || pdfOptions.logs)
+      ? `匯出內容：${escapeHtml(selectedSectionsText)} · 習慣：${escapeHtml(scopeLabel)}（共 ${logs.length} 筆）`
+      : `匯出內容：${escapeHtml(selectedSectionsText)}`;
+
+    area.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--sage); padding-bottom:8px;">
         <div>
           <div style="font-family:var(--kai-font); font-size:22px; font-weight:700; color:var(--ink);">慢漫 · 溫柔足跡報表</div>
-          <div style="font-size:12px; color:var(--ink-sub); margin-top:2px;">篩選範圍：${escapeHtml(filterName)} · 共 ${logs.length} 筆打卡</div>
+          <div style="font-size:12px; color:var(--ink-sub); margin-top:2px;">${subMeta}</div>
         </div>
-        <div style="font-size:11px; color:var(--ink-muted);">產出日期：${getTodayKey()}</div>
+        <div style="font-size:11px; color:var(--ink-muted); white-space:nowrap;">產出日期：${getTodayKey()}</div>
       </div>
-
-      <div class="pdf-section-title">👟 每日步數統計紀錄（由新到舊）</div>
-      <table class="pdf-table">
-        <thead><tr><th>日期</th><th>累積步數</th></tr></thead>
-        <tbody>${stepRows}</tbody>
-      </table>
-
-      <div class="pdf-section-title">🟩 近 90 日 6 階鮮明熱力圖</div>
-      <div class="heatmap-grid" style="margin-bottom:8px;">${hmHtml}</div>
-      <div class="hm-legend-card" style="margin-bottom:4px;">
-        <span>強度分級</span>
-        <div class="hm-legend-items">
-          <span class="hm-legend-item"><span class="hm-swatch hm-lv-0"></span>0</span>
-          <span class="hm-legend-item"><span class="hm-swatch hm-lv-1"></span>1</span>
-          <span class="hm-legend-item"><span class="hm-swatch hm-lv-2"></span>2</span>
-          <span class="hm-legend-item"><span class="hm-swatch hm-lv-3"></span>3</span>
-          <span class="hm-legend-item"><span class="hm-swatch hm-lv-4"></span>4</span>
-          <span class="hm-legend-item"><span class="hm-swatch hm-lv-5"></span>5</span>
-          <span class="hm-legend-item"><span class="hm-swatch hm-lv-6"></span>6+</span>
-        </div>
-      </div>
-
-      <div class="pdf-section-title">📝 每日打卡時間與備註明細（由新到舊）</div>
-      <table class="pdf-table">
-        <thead><tr><th>日期與時間</th><th>習慣</th><th>類型</th><th>備註</th></tr></thead>
-        <tbody>${logRows}</tbody>
-      </table>
+      ${sectionsHtml}
     `;
   }
 
   window.triggerExportPdf = function() {
+    if (!pdfOptions.steps && !pdfOptions.heatmap && !pdfOptions.logs) {
+      showToast('請至少勾選一項要匯出的內容喔');
+      return;
+    }
     if (hasBridge) {
       window.AndroidBridge.printPdfReport();
     } else {
@@ -2251,6 +3108,9 @@
     renderSettings();
   }
 
+  pullPendingWidgetLogs(true);
+  syncSavedPhotosToNative();
+  syncHabitsToNativeWidget();
   renderAll();
 })();
 </script>
