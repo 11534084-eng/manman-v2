@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>慢漫 v2.5.6</title>
+<title>慢漫 v2.5.8</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
@@ -1259,6 +1259,26 @@
     background: #EDE7DC;
   }
 
+
+  .pdf-hm-card {
+    background: #FBF9F4;
+    border: 1px solid #E4DDD0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .pdf-hm-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 7px;
+  }
+
 </style>
 </head>
 <body>
@@ -1267,7 +1287,7 @@
   <header class="top-header">
     <div class="brand-wrap">
       <div class="brand-title">慢漫</div>
-      <span class="brand-ver">v2.5.6</span>
+      <span class="brand-ver">v2.5.8</span>
     </div>
     <div class="header-right">
       <button id="proStatusPill" class="pro-pill free" onclick="openProModal()">免費版 · 升級 Pro</button>
@@ -1735,10 +1755,47 @@
     };
   }
 
+  function hydrateNativePhotos(targetState) {
+    if (!hasBridge || typeof window.AndroidBridge.getSavedPhotosJson !== 'function') return;
+    try {
+      // First push any legacy localStorage photos into native App storage if not yet saved
+      const legacyPhotos = Array.isArray(targetState.savedPhotos) ? targetState.savedPhotos : [];
+      legacyPhotos.forEach(p => {
+        if (p && p.id && p.dataUrl && typeof window.AndroidBridge.saveHabitPhoto === 'function') {
+          window.AndroidBridge.saveHabitPhoto(p.id, p.dataUrl);
+        }
+      });
+      targetState.habits.forEach(h => {
+        if (h.customPhoto && !h.customPhotoId && typeof window.AndroidBridge.saveHabitPhoto === 'function') {
+          const newId = 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+          window.AndroidBridge.saveHabitPhoto(newId, h.customPhoto);
+          h.customPhotoId = newId;
+        }
+      });
+
+      // Load authoritative saved photos list from App internal storage
+      const nativeRaw = window.AndroidBridge.getSavedPhotosJson();
+      const nativeList = JSON.parse(nativeRaw || '[]');
+      if (Array.isArray(nativeList)) {
+        targetState.savedPhotos = nativeList.slice(0, MAX_SAVED_PHOTOS);
+        const photoMap = new Map(targetState.savedPhotos.map(p => [p.id, p.dataUrl]));
+        targetState.habits.forEach(h => {
+          if (h.customPhotoId && photoMap.has(h.customPhotoId)) {
+            h.customPhoto = photoMap.get(h.customPhotoId);
+          }
+        });
+      }
+    } catch (_) {}
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return buildInitialState();
+      if (!raw) {
+        const init = buildInitialState();
+        hydrateNativePhotos(init);
+        return init;
+      }
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed.habits)) parsed.habits = [];
       if (!Array.isArray(parsed.logs)) parsed.logs = [];
@@ -1754,7 +1811,6 @@
         } catch (_) {}
       }
       if (!Array.isArray(parsed.savedPhotos)) parsed.savedPhotos = [];
-      // 自動遷移舊版習慣已上傳的底圖進圖片庫
       parsed.habits.forEach(h => {
         if (h.customPhoto && !h.customPhotoId) {
           let existing = parsed.savedPhotos.find(p => p.dataUrl === h.customPhoto);
@@ -1772,11 +1828,13 @@
       if (parsed.savedPhotos.length > MAX_SAVED_PHOTOS) {
         parsed.savedPhotos = parsed.savedPhotos.slice(0, MAX_SAVED_PHOTOS);
       }
+      hydrateNativePhotos(parsed);
       parsed.stepHistory[getTodayKey()] = parsed.todaySteps || 0;
       return parsed;
     } catch (_) {
       const init = buildInitialState();
       init.savedPhotos = [];
+      hydrateNativePhotos(init);
       return init;
     }
   }
@@ -1864,7 +1922,17 @@
   function saveState() {
     state.stepHistory[getTodayKey()] = state.todaySteps || 0;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (hasBridge && typeof window.AndroidBridge.getSavedPhotosJson === 'function') {
+        const lightweight = Object.assign({}, state, {
+          savedPhotos: [],
+          habits: state.habits.map(h => Object.assign({}, h, {
+            customPhoto: h.customPhotoId ? '' : (h.customPhoto || '')
+          }))
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lightweight));
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
     } catch (_) {}
     syncHabitsToNativeWidget();
   }
@@ -1930,6 +1998,35 @@
 
   window.onNativeWidgetSync = function() {
     pullPendingWidgetLogs(false);
+  };
+
+  window.onNativePhotoPicked = function(payload) {
+    if (!payload || !payload.id || !payload.dataUrl) return;
+    if (!Array.isArray(state.savedPhotos)) state.savedPhotos = [];
+    const existingIdx = state.savedPhotos.findIndex(p => p.id === payload.id);
+    if (existingIdx !== -1) state.savedPhotos.splice(existingIdx, 1);
+    state.savedPhotos.unshift({
+      id: payload.id,
+      dataUrl: payload.dataUrl,
+      createdAt: Date.now()
+    });
+    if (state.savedPhotos.length > MAX_SAVED_PHOTOS) {
+      state.savedPhotos = state.savedPhotos.slice(0, MAX_SAVED_PHOTOS);
+    }
+
+    if (payload.target === 'edit') {
+      editBgPhoto = payload.dataUrl;
+      editBgPhotoId = payload.id;
+      renderEditBgModal();
+      renderThemePicker();
+      showToast('已儲存新圖片至 App 並套用預覽');
+    } else {
+      pendingCustomPhoto = payload.dataUrl;
+      pendingCustomPhotoId = payload.id;
+      renderThemePicker();
+      showToast('已儲存圖片至 App 並套用預覽');
+    }
+    saveState();
   };
 
   window.handleAndroidBack = function() {
@@ -2477,7 +2574,11 @@
       openProModal('自訂相簿底圖為「慢漫 Pro」專屬功能，升級即可為每個習慣換上療癒照片。');
       return;
     }
-    document.getElementById('customPhotoInput').click();
+    if (hasBridge && typeof window.AndroidBridge.pickHabitPhoto === 'function') {
+      window.AndroidBridge.pickHabitPhoto('new');
+    } else {
+      document.getElementById('customPhotoInput').click();
+    }
   };
 
   window.handlePhotoFileSelected = function(e) {
@@ -2554,7 +2655,11 @@
       openProModal('自訂相簿底圖為「慢漫 Pro」專屬功能，升級即可從相簿上傳底圖。');
       return;
     }
-    document.getElementById('editBgPhotoInput').click();
+    if (hasBridge && typeof window.AndroidBridge.pickHabitPhoto === 'function') {
+      window.AndroidBridge.pickHabitPhoto('edit');
+    } else {
+      document.getElementById('editBgPhotoInput').click();
+    }
   };
 
   window.handleEditBgPhotoSelected = function(e) {
@@ -2962,21 +3067,18 @@
 
     const choices = getPdfAvailableHabitChoices();
     const selectedChoices = choices.filter(c => pdfSelectedHabitIds.has(c.id));
-    let scopeLabel = '未選取習慣';
-    if (choices.length === 0) {
-      scopeLabel = '僅步數紀錄';
-    } else if (selectedChoices.length === choices.length) {
-      scopeLabel = '全部習慣';
-    } else if (selectedChoices.length > 0) {
-      scopeLabel = selectedChoices.map(c => c.name).join('、');
-    }
-
+    const hasHabitsSelected = selectedChoices.length > 0;
     const logs = getPdfFilteredLogs(); // strictly newest -> oldest
+
+    // Only include habit-dependent sections if at least 1 habit is selected
+    const showHeatmapSection = pdfOptions.heatmap && hasHabitsSelected;
+    const showLogsSection = pdfOptions.logs && hasHabitsSelected;
+
     const selectedSectionsText = [
-      pdfOptions.steps ? '步數' : '',
-      pdfOptions.heatmap ? '熱力圖' : '',
-      pdfOptions.logs ? '打卡明細' : ''
-    ].filter(Boolean).join(' ＋ ');
+      pdfOptions.steps ? '每日步數' : '',
+      showHeatmapSection ? '習慣熱力圖' : '',
+      showLogsSection ? '打卡明細' : ''
+    ].filter(Boolean).join(' ＋ ') || '未選取習慣項目';
 
     let sectionsHtml = '';
 
@@ -3001,15 +3103,32 @@
       `;
     }
 
-    if (pdfOptions.heatmap) {
-      const days90 = build90DayCounts(logs);
-      const hmHtml = days90.map(d =>
-        `<div class="hm-cell hm-lv-${d.level}" style="cursor:default;"></div>`
-      ).join('');
+    if (showHeatmapSection) {
+      const activeIds = new Set(state.habits.map(h => h.id));
+      const perHabitCardsHtml = selectedChoices.map(choice => {
+        const habitLogs = state.logs.filter(l => {
+          if (choice.id === '__ORPHAN__') return !activeIds.has(l.habitId);
+          return l.habitId === choice.id;
+        });
+        const days90 = build90DayCounts(habitLogs);
+        const hmHtml = days90.map(d =>
+          `<div class="hm-cell hm-lv-${d.level}" style="cursor:default;"></div>`
+        ).join('');
+
+        return `
+          <div class="pdf-hm-card">
+            <div class="pdf-hm-card-header">
+              <span>🌿 ${escapeHtml(choice.name)} · 近 90 日熱力圖</span>
+              <span style="font-size:11px; color:var(--sage); font-weight:700;">共 ${habitLogs.length} 次</span>
+            </div>
+            <div class="heatmap-grid" style="margin-bottom:0;">${hmHtml}</div>
+          </div>
+        `;
+      }).join('');
 
       sectionsHtml += `
-        <div class="pdf-section-title">🟩 近 90 日 6 階鮮明熱力圖</div>
-        <div class="heatmap-grid" style="margin-bottom:8px;">${hmHtml}</div>
+        <div class="pdf-section-title">🟩 習慣近 90 日 6 階鮮明熱力圖（共 ${selectedChoices.length} 項）</div>
+        ${perHabitCardsHtml}
         <div class="hm-legend-card" style="margin-bottom:4px;">
           <span>強度分級</span>
           <div class="hm-legend-items">
@@ -3025,7 +3144,7 @@
       `;
     }
 
-    if (pdfOptions.logs) {
+    if (showLogsSection) {
       const logRows = logs.length > 0
         ? logs.slice(0, 60).map(l => {
             const typeLabel = l.type === 'micro' ? '🌱 微完成' : '✓ 標準';
@@ -3049,8 +3168,17 @@
       `;
     }
 
-    const subMeta = (pdfOptions.heatmap || pdfOptions.logs)
-      ? `匯出內容：${escapeHtml(selectedSectionsText)} · 習慣：${escapeHtml(scopeLabel)}（共 ${logs.length} 筆）`
+    if (!sectionsHtml) {
+      sectionsHtml = `
+        <div style="text-align:center; padding:22px 12px; color:var(--ink-muted); font-size:13px;">
+          請於上方勾選至少一項習慣，或勾選「👟 每日步數」進行匯出。
+        </div>
+      `;
+    }
+
+    const scopeLabel = selectedChoices.map(c => c.name).join('、');
+    const subMeta = (showHeatmapSection || showLogsSection)
+      ? `匯出內容：${escapeHtml(selectedSectionsText)} · 習慣：${escapeHtml(scopeLabel)}`
       : `匯出內容：${escapeHtml(selectedSectionsText)}`;
 
     area.innerHTML = `

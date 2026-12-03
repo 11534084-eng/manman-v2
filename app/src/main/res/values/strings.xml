@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">慢漫</string>
-    <string name="widget_description">慢漫今日步數與溫柔進度卡片</string>
+    <string name="widget_description">2×1 精巧今日步數與目標進度卡片</string>
     <string name="habit_widget_description">4×2 滿版插畫習慣快速打卡小工具（左下完成／右下微完成）</string>
     <string name="widget_config_title">選擇要顯示的習慣</string>
     <string name="widget_memo_title">帶備註快速打卡</string>

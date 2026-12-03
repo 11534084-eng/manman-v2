@@ -25,12 +25,47 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingEnableNotif = false
+    private var pendingNativePhotoTarget = "new"
+
+    private val nativePhotoPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri == null) return@registerForActivityResult
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        } catch (_: Exception) {
+        }
+        val saved = HabitPrefs.savePhotoFromUri(this, uri)
+        if (saved != null) {
+            val (photoId, dataUrl) = saved
+            HabitWidgetProvider.refreshAll(this)
+            val payload = JSONObject().apply {
+                put("target", pendingNativePhotoTarget)
+                put("id", photoId)
+                put("dataUrl", dataUrl)
+            }.toString()
+            runOnUiThread {
+                if (::webView.isInitialized) {
+                    webView.evaluateJavascript(
+                        "window.onNativePhotoPicked && window.onNativePhotoPicked($payload);",
+                        null
+                    )
+                }
+            }
+        } else {
+            Toast.makeText(this, "圖片讀取失敗，請換一張圖片試試", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -120,12 +155,13 @@ class MainActivity : AppCompatActivity() {
                 ): Boolean {
                     this@MainActivity.filePathCallback?.onReceiveValue(null)
                     this@MainActivity.filePathCallback = filePathCallback
-                    val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         type = "image/*"
                     }
                     return try {
-                        fileChooserLauncher.launch(Intent.createChooser(intent, "選擇習慣背景圖片"))
+                        fileChooserLauncher.launch(intent)
                         true
                     } catch (_: Exception) {
                         this@MainActivity.filePathCallback = null
@@ -325,6 +361,23 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun consumePendingWidgetLogs(): String {
             return HabitPrefs.consumePendingWidgetLogs(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun pickHabitPhoto(target: String) {
+            pendingNativePhotoTarget = target.ifBlank { "new" }
+            runOnUiThread {
+                try {
+                    nativePhotoPickerLauncher.launch(arrayOf("image/*"))
+                } catch (_: Exception) {
+                    Toast.makeText(this@MainActivity, "無法開啟相簿選擇器", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getSavedPhotosJson(): String {
+            return HabitPrefs.getSavedPhotosJson(this@MainActivity)
         }
 
         @JavascriptInterface

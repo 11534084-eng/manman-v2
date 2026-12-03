@@ -6,10 +6,10 @@
     android:background="@drawable/widget_bg"
     android:orientation="vertical"
     android:gravity="center_vertical"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:paddingTop="13dp"
-    android:paddingBottom="13dp">
+    android:paddingStart="11dp"
+    android:paddingEnd="11dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,22 +18,13 @@
         android:gravity="center_vertical">
 
         <TextView
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:background="@drawable/widget_step_icon_bg"
-            android:gravity="center"
-            android:text="👟"
-            android:textSize="14sp" />
-
-        <TextView
             android:id="@+id/widget_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
-            android:text="慢漫 · 今日步數"
+            android:text="👟 今日步數"
             android:textColor="#5E6557"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:maxLines="1"
             android:ellipsize="end" />
@@ -43,20 +34,20 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/widget_step_pill_bg"
-            android:paddingStart="9dp"
-            android:paddingEnd="9dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
-            android:text="慢步中"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:paddingTop="1dp"
+            android:paddingBottom="1dp"
+            android:text="慢步"
             android:textColor="#2F6B4F"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
+        android:layout_marginTop="2dp"
         android:orientation="horizontal"
         android:gravity="bottom">
 
@@ -66,18 +57,19 @@
             android:layout_height="wrap_content"
             android:text="0"
             android:textColor="#243023"
-            android:textSize="28sp"
+            android:textSize="22sp"
             android:textStyle="bold"
-            android:includeFontPadding="false" />
+            android:includeFontPadding="false"
+            android:maxLines="1" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginBottom="3dp"
+            android:layout_marginStart="3dp"
+            android:layout_marginBottom="2dp"
             android:text="步"
             android:textColor="#6D7368"
-            android:textSize="13sp"
+            android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -85,22 +77,11 @@
         android:id="@+id/widget_step_progress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="7dp"
-        android:layout_marginTop="8dp"
+        android:layout_height="4dp"
+        android:layout_marginTop="4dp"
         android:max="100"
         android:progress="0"
         android:progressDrawable="@drawable/widget_step_progress"
         android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/widget_goal_text"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="照自己的步調慢慢走"
-        android:textColor="#7D786C"
-        android:textSize="11sp"
-        android:maxLines="1"
-        android:ellipsize="end" />
 
 </LinearLayout>

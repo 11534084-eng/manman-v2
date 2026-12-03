@@ -47,18 +47,15 @@ class StepWidgetProvider : AppWidgetProvider() {
 
             if (goal > 0) {
                 val pct = ((steps.toFloat() / goal.toFloat()) * 100f).toInt().coerceAtMost(999)
-                val formattedGoal = NumberFormat.getNumberInstance(Locale.US).format(goal)
                 views.setTextViewText(
                     R.id.widget_step_badge,
-                    if (pct >= 100) "已達成 ✨" else "已達 $pct%"
+                    if (pct >= 100) "已達標✨" else "$pct%"
                 )
                 views.setViewVisibility(R.id.widget_step_progress, View.VISIBLE)
                 views.setProgressBar(R.id.widget_step_progress, 100, pct.coerceIn(0, 100), false)
-                views.setTextViewText(R.id.widget_goal_text, "目標 $formattedGoal 步 · 照自己的步調慢慢走")
             } else {
-                views.setTextViewText(R.id.widget_step_badge, "慢步中")
+                views.setTextViewText(R.id.widget_step_badge, "慢步")
                 views.setViewVisibility(R.id.widget_step_progress, View.GONE)
-                views.setTextViewText(R.id.widget_goal_text, "照自己的步調慢慢走")
             }
 
             val launchIntent = Intent(context, MainActivity::class.java)
