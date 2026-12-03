@@ -1,6 +1,6 @@
 # 慢漫 (ManMan) 版本紀錄
 
-- **版本號**：v2.5.6 (Build r6 / versionCode 26)
+- **版本號**：v2.5.6 (Build r7 / versionCode 26，修正 Kotlin 編譯錯誤)
 - **套件名稱 (Namespace / ApplicationId)**：`com.manman.app`
 - **打包性質**：完整獨立專案包（可直接於全新 GitHub 儲存庫或 Android Studio 建置執行）
 - **支援環境**：Android 7.0+ (minSdk 24 / targetSdk 34 / compileSdk 34)、JDK 17、Gradle 8.5
@@ -21,6 +21,7 @@
    - 保留三頁左右滑動手勢切換、標楷體今日小語、計步前景服務與通知開關、雙模式打卡與 10 字備註、6 階鮮明綠 90 日熱力圖、最新日期優先排序、長按 0.55 秒刪除誤打卡紀錄、以及 Pro 專屬自訂勾選全彩 A4 PDF 報表。
 
 ## 歷史修訂紀錄
+- **r7 (v2.5.6)**：修正 `HabitPrefs.kt` 第 233 行 Regex 字串不合法跳脫字元 `\-` 導致的 `:app:compileDebugKotlin` 編譯錯誤，並完成全專案語法、資源與 XML 靜態檢查。
 - **r6 (v2.5.6)**：7 款風景插畫圖片化、已上傳相簿圖片永久儲存庫、美化版步數桌面小工具、補回 4×2 滿版插畫習慣打卡小工具（左下完成／右下微完成）與 App 雙向同步。
 - **r5 (v2.5.0)**：恢復並升級可勾選 A4 PDF 報表匯出功能（含全彩鎖定）、新增足跡清單長按刪除誤打卡紀錄。
 - **r4**：整理為完整獨立專案發布包，新增 `README.md` 與 `VERSION.md`。

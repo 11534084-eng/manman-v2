@@ -230,7 +230,7 @@ object HabitPrefs {
     }
 
     fun getPhotoFile(context: Context, photoId: String): File {
-        val safeId = photoId.replace(Regex("[^A-Za-z0-9_\-]"), "")
+        val safeId = photoId.replace(Regex("[^A-Za-z0-9_-]"), "")
         val dir = File(context.filesDir, PHOTOS_DIR)
         if (!dir.exists()) dir.mkdirs()
         return File(dir, "$safeId.jpg")
