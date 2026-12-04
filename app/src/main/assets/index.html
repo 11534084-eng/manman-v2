@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>慢漫 v2.5.9</title>
+<title>慢漫 v2.5.10</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
@@ -1280,12 +1280,12 @@
   }
 
 
-  /* v9: 1.4s Checkmark Stroke Cold-Start Splash Animation */
+  /* v10: 1.4s Hand-Drawn Double-Stroke Checkmark Splash Animation (200px) */
   .app-splash {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: #F7F3EC;
+    background: radial-gradient(circle at 50% 42%, #FBF8F2 0%, #F7F3EC 72%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1302,18 +1302,20 @@
   }
   .splash-mark-wrap {
     position: relative;
-    width: 68px;
-    height: 68px;
+    width: 200px;
+    height: 200px;
+    max-width: 62vw;
+    max-height: 62vw;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   .splash-dot {
     position: absolute;
-    left: 14px;
-    top: 31px;
-    width: 8px;
-    height: 8px;
+    left: 14.5%;
+    top: 50.5%;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
     background: #2F6B4F;
     transform: scale(0);
@@ -1321,64 +1323,93 @@
   }
   .splash-halo {
     position: absolute;
-    inset: 4px;
+    inset: 14px;
     border-radius: 50%;
-    border: 2px solid #4BA475;
-    background: radial-gradient(circle, rgba(227,242,232,0.55) 0%, rgba(227,242,232,0) 72%);
+    border: 2px solid rgba(75, 164, 117, 0.55);
+    background: radial-gradient(circle, rgba(227, 242, 232, 0.58) 0%, rgba(227, 242, 232, 0) 70%);
     opacity: 0;
-    transform: scale(0.72);
-    animation: splashHaloPulse 0.42s ease-out 0.62s forwards;
+    transform: scale(0.76);
+    animation: splashHaloPulse 0.44s ease-out 0.66s forwards;
   }
   .splash-check-svg {
-    width: 68px;
-    height: 68px;
+    width: 100%;
+    height: 100%;
     overflow: visible;
     position: relative;
     z-index: 1;
   }
-  .splash-check-path {
+  .splash-stroke-primary {
     fill: none;
     stroke: #2F6B4F;
-    stroke-width: 4.8;
+    stroke-width: 8.6;
     stroke-linecap: round;
     stroke-linejoin: round;
-    stroke-dasharray: 52;
-    stroke-dashoffset: 52;
-    animation: splashDrawCheck 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.20s forwards;
+    stroke-dasharray: 215;
+    stroke-dashoffset: 215;
+    animation: splashDrawPrimary 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+  }
+  .splash-stroke-secondary {
+    fill: none;
+    stroke: #4BA475;
+    stroke-width: 3.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.66;
+    stroke-dasharray: 204;
+    stroke-dashoffset: 204;
+    animation: splashDrawSecondary 0.42s cubic-bezier(0.25, 1, 0.38, 1) 0.29s forwards;
+  }
+  .splash-stroke-accent {
+    fill: none;
+    stroke: #2F6B4F;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    opacity: 0.45;
+    stroke-dasharray: 33;
+    stroke-dashoffset: 33;
+    animation: splashDrawAccent 0.18s ease-out 0.58s forwards;
   }
   .splash-brand {
-    margin-top: 14px;
+    margin-top: 8px;
     text-align: center;
     opacity: 0;
     transform: translateY(6px);
-    animation: splashTextRise 0.28s ease-out 0.65s forwards;
+    animation: splashTextRise 0.28s ease-out 0.68s forwards;
   }
   .splash-brand-title {
     font-family: var(--kai-font);
-    font-size: 25px;
+    font-size: 27px;
     font-weight: 700;
-    letter-spacing: 3px;
+    letter-spacing: 3.5px;
     color: #2C352B;
   }
   .splash-brand-sub {
-    margin-top: 4px;
-    font-size: 12px;
+    margin-top: 5px;
+    font-size: 12.5px;
     color: #7D786C;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.8px;
   }
 
   @keyframes splashDotPop {
-    0%   { transform: scale(0); opacity: 0.6; }
-    75%  { transform: scale(1.18); opacity: 1; }
+    0%   { transform: scale(0); opacity: 0.65; }
+    72%  { transform: scale(1.22); opacity: 1; }
     100% { transform: scale(1); opacity: 0; }
   }
-  @keyframes splashDrawCheck {
-    0%   { stroke-dashoffset: 52; }
+  @keyframes splashDrawPrimary {
+    0%   { stroke-dashoffset: 215; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes splashDrawSecondary {
+    0%   { stroke-dashoffset: 204; }
+    100% { stroke-dashoffset: 0; }
+  }
+  @keyframes splashDrawAccent {
+    0%   { stroke-dashoffset: 33; }
     100% { stroke-dashoffset: 0; }
   }
   @keyframes splashHaloPulse {
-    0%   { opacity: 0.34; transform: scale(0.75); }
-    100% { opacity: 0; transform: scale(1.42); }
+    0%   { opacity: 0.36; transform: scale(0.76); }
+    100% { opacity: 0; transform: scale(1.26); }
   }
   @keyframes splashTextRise {
     0%   { opacity: 0; transform: translateY(6px); }
@@ -1386,7 +1417,7 @@
   }
   @keyframes splashLayerExit {
     0%   { opacity: 1; transform: scale(1); }
-    100% { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    100% { opacity: 0; transform: scale(1.035); pointer-events: none; }
   }
   @keyframes splashQuickFade {
     0%   { opacity: 1; }
@@ -1456,13 +1487,26 @@
 </head>
 <body>
 
-<!-- 開場筆畫打勾動畫 (1.4s 冷啟動播放，輕觸可立即略過) -->
+<!-- 開場手繪雙筆打勾動畫 (200px · 1.4s 冷啟動播放，輕觸可立即略過) -->
 <div id="appSplashOverlay" class="app-splash" onclick="dismissSplashImmediate()">
   <div class="splash-mark-wrap">
     <div class="splash-halo"></div>
     <div class="splash-dot"></div>
-    <svg class="splash-check-svg" viewBox="0 0 68 68" aria-hidden="true">
-      <path class="splash-check-path" d="M 18 35 L 29 46 L 51 22" />
+    <svg class="splash-check-svg" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <filter id="sketchInkFilter" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+      <g filter="url(#sketchInkFilter)">
+        <!-- 主筆：森林青綠手繪打勾弧線 -->
+        <path class="splash-stroke-primary" d="M 34 106 C 51 121, 67 139, 81 155 C 103 121, 134 79, 168 42" />
+        <!-- 副筆：微微錯位的第二道嫩芽青綠手繪重描 -->
+        <path class="splash-stroke-secondary" d="M 40 99 C 56 116, 72 133, 86 147 C 108 116, 139 76, 174 48" />
+        <!-- 筆尖收尾出鋒細筆韻 -->
+        <path class="splash-stroke-accent" d="M 156 58 C 164 49, 170 43, 176 38" />
+      </g>
     </svg>
   </div>
   <div class="splash-brand">
@@ -1500,7 +1544,7 @@
   <header class="top-header">
     <div class="brand-wrap">
       <div class="brand-title">慢漫</div>
-      <span class="brand-ver">v2.5.9</span>
+      <span class="brand-ver">v2.5.10</span>
     </div>
     <div class="header-right">
       <button id="proStatusPill" class="pro-pill free" onclick="openProModal()">免費版 · 升級 Pro</button>
